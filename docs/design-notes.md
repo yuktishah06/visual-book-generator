@@ -4,6 +4,7 @@
 
 - The application follows a page-by-page workflow, with the aim of generating two layout options for each page based on its content and the overall book objective.
 - Most of the application logic, state management and rendering will be handled in the browser. Backend responsibilities will be kept minimal.
+- A small Express backend handles AI requests so that the API key is not exposed to the browser.
 
 ## Data Modeling and State Management
 

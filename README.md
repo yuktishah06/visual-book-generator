@@ -19,13 +19,21 @@ Install dependencies:
 npm ci
 ```
 
-Start the development server:
+Create a local environment file:
+
+```bash
+cp .env.example .env
+```
+
+Start the frontend and backend:
 
 ```bash
 npm run dev
 ```
 
 Open http://localhost:5173 in your browser.
+
+The backend runs on port 3001.
 
 ## Development
 
@@ -47,3 +55,10 @@ npm run build
 - TypeScript
 - Vite
 - CSS
+- Node.js
+- Express
+- Zod
+
+## Design Notes
+
+See [Design Notes](docs/design-notes.md) for the approach, design decisions, assumptions and trade-offs.
