@@ -14,6 +14,7 @@ export interface ImageBlock {
   id: string
   type: 'image'
   src: string
+  filename: string
   alt: string
   width: number
   height: number
