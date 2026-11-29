@@ -1,11 +1,17 @@
 
 import { useState } from 'react'
-import type { Book, BookContext } from '../shared/types'
+import type {
+  Book,
+  BookContext,
+  ContentBlock,
+} from '../shared/types'
 import BookSetup from './components/BookSetup'
+import PageEditor from './components/PageEditor'
 import './App.css'
 
 function App() {
   const [book, setBook] = useState<Book | null>(null)
+  const [draftContent, setDraftContent] = useState<ContentBlock[]>([])
 
   function handleCreateBook(context: BookContext) {
     setBook({
@@ -13,6 +19,7 @@ function App() {
       context,
       pages: [],
     })
+    setDraftContent([])
   }
 
   return (
@@ -35,13 +42,15 @@ function App() {
             )}
 
             <p className="page-count">
-              {book.pages.length} pages created
+              {book.pages.length}{' '}
+              {book.pages.length === 1 ? 'page' : 'pages'} created
             </p>
 
-            <div className="empty-state">
-              <h2>Create your first page</h2>
-              <p>Start building your book by adding text and images.</p>
-            </div>
+            <PageEditor
+              pageNumber={book.pages.length + 1}
+              content={draftContent}
+              onContentChange={setDraftContent}
+            />
           </section>
         )}
       </main>
