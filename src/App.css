@@ -332,6 +332,32 @@
   cursor: not-allowed;
 }
 
+.generation-actions {
+  max-width: 760px;
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary-button:disabled:hover {
+  background: #243449;
+}
+
+.layout-preview {
+  max-width: 760px;
+  margin-top: 32px;
+}
+
+.layout-preview h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
 @media (max-width: 600px) {
   .app {
     padding: 24px 16px;

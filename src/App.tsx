@@ -4,14 +4,21 @@ import type {
   Book,
   BookContext,
   ContentBlock,
+  Layout,
 } from '../shared/types'
 import BookSetup from './components/BookSetup'
 import PageEditor from './components/PageEditor'
+import LayoutRenderer from './components/LayoutRenderer'
+import {
+  createSampleLayout,
+  getValidContent,
+} from './utils/layouts'
 import './App.css'
 
 function App() {
   const [book, setBook] = useState<Book | null>(null)
   const [draftContent, setDraftContent] = useState<ContentBlock[]>([])
+  const [previewLayout, setPreviewLayout] = useState<Layout | null>(null)
 
   function handleCreateBook(context: BookContext) {
     setBook({
@@ -19,8 +26,25 @@ function App() {
       context,
       pages: [],
     })
+
     setDraftContent([])
+    setPreviewLayout(null)
   }
+
+  function handleContentChange(content: ContentBlock[]) {
+    setDraftContent(content)
+    setPreviewLayout(null)
+  }
+
+  function handlePreviewLayout() {
+    const content = getValidContent(draftContent)
+
+    if (content.length === 0) return
+
+    setPreviewLayout(createSampleLayout(content))
+  }
+
+  const hasContent = getValidContent(draftContent).length > 0
 
   return (
     <>
@@ -49,8 +73,30 @@ function App() {
             <PageEditor
               pageNumber={book.pages.length + 1}
               content={draftContent}
-              onContentChange={setDraftContent}
+              onContentChange={handleContentChange}
             />
+
+            <div className="generation-actions">
+              <button
+                type="button"
+                className="primary-button"
+                disabled={!hasContent}
+                onClick={handlePreviewLayout}
+              >
+                Preview layout
+              </button>
+            </div>
+
+            {previewLayout && (
+              <section className="layout-preview">
+                <h2>Layout preview</h2>
+
+                <LayoutRenderer
+                  content={draftContent}
+                  layout={previewLayout}
+                />
+              </section>
+            )}
           </section>
         )}
       </main>
