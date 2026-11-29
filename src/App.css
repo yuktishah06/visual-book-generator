@@ -1,6 +1,169 @@
 
+.app-header {
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.header-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.app-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.app-description {
+  font-size: 13px;
+  color: #64748b;
+}
+
 .app {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 32px 24px;
+  padding: 48px 24px;
+}
+
+.book-setup {
+  max-width: 520px;
+  margin: 24px auto;
+}
+
+.setup-intro {
+  margin-bottom: 24px;
+}
+
+.setup-intro h1,
+.book-workspace h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  letter-spacing: -0.5px;
+}
+
+.setup-intro p,
+.book-workspace > p {
+  margin: 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.setup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-field label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.form-field label span {
+  font-weight: 400;
+  color: #64748b;
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #1f2937;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.form-field textarea {
+  resize: vertical;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  outline: 2px solid #94a3b8;
+  outline-offset: 1px;
+}
+
+.field-help,
+.form-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+.form-note {
+  text-align: center;
+}
+
+.primary-button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 6px;
+  background: #243449;
+  color: #fff;
+  font-weight: 500;
+}
+
+.primary-button:hover {
+  background: #334155;
+}
+
+.primary-button:focus-visible {
+  outline: 2px solid #64748b;
+  outline-offset: 3px;
+}
+
+.book-workspace .page-count {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.empty-state {
+  margin-top: 32px;
+  padding: 48px 24px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  text-align: center;
+  background: #fff;
+}
+
+.empty-state h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.empty-state p {
+  margin: 0;
+  color: #64748b;
+}
+
+@media (max-width: 600px) {
+  .app {
+    padding: 24px 16px;
+  }
+
+  .book-setup {
+    margin: 12px auto;
+  }
+
+  .setup-form {
+    padding: 20px;
+  }
 }
