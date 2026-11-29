@@ -11,6 +11,12 @@
 - Text and images are stored in a single ordered collection. Each block has a unique ID that layout instructions can reference.
 - The current page draft is managed separately from completed pages.
 - React state is sufficient for the current workflow, so a separate state management library is not needed.
+- Only the selected layout is stored along with completed pages. Unselected layouts are discarded.
+
+## Layout Rendering
+
+- Layouts use grid-based instructions instead of generated HTML or fixed templates, making them flexible and easier to validate.
+- Layout options are cleared whenever the page content changes so that outdated layouts are not shown.
 
 ## Book Context and Content
 
@@ -38,3 +44,4 @@
 - Image uploads are limited to JPEG, PNG and WebP, up to 10 MB per file.
 - Images are not compressed, which may increase memory usage for larger books.
 - Performance with books containing up to 500 pages still needs to be tested.
+- Page height grows with content rather than having fixed dimensions so as to avoid cutting text or images.

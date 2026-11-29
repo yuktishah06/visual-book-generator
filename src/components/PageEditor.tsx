@@ -8,12 +8,16 @@ interface PageEditorProps {
   pageNumber: number
   content: ContentBlock[]
   onContentChange: (content: ContentBlock[]) => void
+  disabled?: boolean
+  onUploadingChange: (isUploading: boolean) => void
 }
 
 export default function PageEditor({
   pageNumber,
   content,
   onContentChange,
+  disabled = false,
+  onUploadingChange,
 }: PageEditorProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [isUploading, setIsUploading] = useState(false)
@@ -63,6 +67,7 @@ export default function PageEditor({
     if (files.length === 0) return
 
     setIsUploading(true)
+    onUploadingChange(true)
     setUploadErrors([])
 
     const newBlocks: ContentBlock[] = []
@@ -89,6 +94,7 @@ export default function PageEditor({
       setUploadErrors(errors)
     } finally {
       setIsUploading(false)
+      onUploadingChange(false)
     }
   }
 
@@ -111,7 +117,7 @@ export default function PageEditor({
       </div>
 
       <p className="editor-description">
-        Add the content you'd like to include on this page.
+        Add the content you want to include on this page.
       </p>
 
       <div className="content-list">
@@ -138,7 +144,7 @@ export default function PageEditor({
               <button
                 type="button"
                 className="remove-button"
-                disabled={isUploading}
+                disabled={isUploading || disabled}
                 onClick={() => removeBlock(block.id)}
                 aria-label={`Remove ${block.type} block ${number}`}
               >
@@ -150,7 +156,7 @@ export default function PageEditor({
               <textarea
                 id={`text-${block.id}`}
                 value={block.text}
-                disabled={isUploading}
+                disabled={isUploading || disabled}
                 onChange={(event) =>
                   updateTextBlock(block.id, event.target.value)
                 }
@@ -179,7 +185,7 @@ export default function PageEditor({
         <button
           type="button"
           className="secondary-button"
-          disabled={isUploading}
+          disabled={isUploading || disabled}
           onClick={addTextBlock}
         >
           + Add text
@@ -188,7 +194,7 @@ export default function PageEditor({
         <button
           type="button"
           className="secondary-button"
-          disabled={isUploading}
+          disabled={isUploading || disabled}
           onClick={() => fileInputRef.current?.click()}
         >
           {isUploading ? 'Adding images...' : '+ Add images'}
@@ -200,7 +206,7 @@ export default function PageEditor({
           accept="image/jpeg,image/png,image/webp"
           multiple
           hidden
-          disabled={isUploading}
+          disabled={isUploading || disabled}
           onChange={handleImageUpload}
         />
       </div>

@@ -3,14 +3,15 @@ import { useState } from 'react'
 import type {
   Book,
   BookContext,
+  BookPage,
   ContentBlock,
   Layout,
 } from '../shared/types'
 import BookSetup from './components/BookSetup'
 import PageEditor from './components/PageEditor'
-import LayoutRenderer from './components/LayoutRenderer'
+import LayoutOptions from './components/LayoutOptions'
 import {
-  createSampleLayout,
+  createSampleLayouts,
   getValidContent,
 } from './utils/layouts'
 import './App.css'
@@ -18,7 +19,8 @@ import './App.css'
 function App() {
   const [book, setBook] = useState<Book | null>(null)
   const [draftContent, setDraftContent] = useState<ContentBlock[]>([])
-  const [previewLayout, setPreviewLayout] = useState<Layout | null>(null)
+  const [layoutOptions, setLayoutOptions] = useState<Layout[]>([])
+  const [isUploading, setIsUploading] = useState(false)
 
   function handleCreateBook(context: BookContext) {
     setBook({
@@ -28,20 +30,44 @@ function App() {
     })
 
     setDraftContent([])
-    setPreviewLayout(null)
+    setLayoutOptions([])
   }
 
   function handleContentChange(content: ContentBlock[]) {
     setDraftContent(content)
-    setPreviewLayout(null)
+    setLayoutOptions([])
   }
 
-  function handlePreviewLayout() {
+  function handleGenerateLayouts() {
     const content = getValidContent(draftContent)
 
     if (content.length === 0) return
 
-    setPreviewLayout(createSampleLayout(content))
+    setLayoutOptions(createSampleLayouts(content))
+  }
+
+  function handleSelectLayout(layout: Layout) {
+    const content = getValidContent(draftContent)
+
+    if (content.length === 0) return
+
+    const page: BookPage = {
+      id: crypto.randomUUID(),
+      content,
+      selectedLayout: layout,
+    }
+
+    setBook((currentBook) => {
+      if (!currentBook) return currentBook
+
+      return {
+        ...currentBook,
+        pages: [...currentBook.pages, page],
+      }
+    })
+
+    setDraftContent([])
+    setLayoutOptions([])
   }
 
   const hasContent = getValidContent(draftContent).length > 0
@@ -65,37 +91,37 @@ function App() {
               <p>{book.context.objective}</p>
             )}
 
-            <p className="page-count">
+            <p className="page-count" aria-live="polite">
               {book.pages.length}{' '}
               {book.pages.length === 1 ? 'page' : 'pages'} created
             </p>
 
             <PageEditor
+              key={book.pages.length}
               pageNumber={book.pages.length + 1}
               content={draftContent}
               onContentChange={handleContentChange}
+              disabled={false}
+              onUploadingChange={setIsUploading}
             />
 
             <div className="generation-actions">
               <button
                 type="button"
                 className="primary-button"
-                disabled={!hasContent}
-                onClick={handlePreviewLayout}
+                disabled={!hasContent || isUploading}
+                onClick={handleGenerateLayouts}
               >
-                Preview layout
+                Generate layouts
               </button>
             </div>
 
-            {previewLayout && (
-              <section className="layout-preview">
-                <h2>Layout preview</h2>
-
-                <LayoutRenderer
-                  content={draftContent}
-                  layout={previewLayout}
-                />
-              </section>
+            {layoutOptions.length > 0 && !isUploading && (
+              <LayoutOptions
+                content={draftContent}
+                layouts={layoutOptions}
+                onSelect={handleSelectLayout}
+              />
             )}
           </section>
         )}
