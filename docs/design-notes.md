@@ -1,0 +1,40 @@
+# Design Notes
+
+## Approach
+
+- The application follows a page-by-page workflow, with the aim of generating two layout options for each page based on its content and the overall book objective.
+- Most of the application logic, state management and rendering will be handled in the browser. Backend responsibilities will be kept minimal.
+
+## Data Modeling and State Management
+
+- Content and layout are kept separate so that multiple layouts can reference the same content without duplicating or modifying it.
+- Text and images are stored in a single ordered collection. Each block has a unique ID that layout instructions can reference.
+- The current page draft is managed separately from completed pages.
+- React state is sufficient for the current workflow, so a separate state management library is not needed.
+
+## Book Context and Content
+
+- The title and objective are optional. A single objective field will allow users to describe the audience, purpose and all their design preferences without having separate configuration fields.
+- Users can provide raw content without having to classify text as headings, paragraphs or captions. The layout generator will determine that visual hierarchy.
+- Empty text blocks are allowed during editing and will be filtered out before layout generation.
+- Layout generation will preserve the original content rather than rewriting it.
+
+## Image Handling
+
+- Images are stored using Blob URLs instead of Base64 strings to avoid encoding overhead, particularly for books that have too many images. URLs are released when images are removed from the draft.
+- Image dimensions are captured during upload to make proper layout decisions.
+- Uploads are currently limited to JPEG, PNG and WebP files, with sizes up to 10 MB each.
+- Images are processed sequentially, and editing is temporarily disabled to prevent conflicting state updates. This keeps the upload logic simple while temporarily restricting interaction.
+
+## Assumptions
+
+- Users already have the text and images they want to include.
+- The output is a visual draft and not a publication.
+- The MVP will support a single user working on one book at a time.
+
+## Limitations and Trade-offs
+
+- Book data is held in browser memory. Refreshing or closing the application will lose the current draft. Persistent storage is outside the scope for now.
+- Image uploads are limited to JPEG, PNG and WebP, up to 10 MB per file.
+- Images are not compressed, which may increase memory usage for larger books.
+- Performance with books containing up to 500 pages still needs to be tested.
