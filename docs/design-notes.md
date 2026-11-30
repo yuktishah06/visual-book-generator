@@ -19,6 +19,12 @@
 - Layouts use grid-based instructions instead of generated HTML or fixed templates, making them flexible and easier to validate.
 - Layout options are cleared whenever the page content changes so that outdated layouts are not shown.
 
+## AI Layout Generation
+
+- The AI receives the current page's content and book context instead of the entire book.
+- Text and images are sent together so the AI can make layout decisions based on both.
+- Structured output is used to return layouts in the format expected by the application.
+
 ## Book Context and Content
 
 - The title and objective are optional. A single objective field will allow users to describe the audience, purpose and all their design preferences without having separate configuration fields.
@@ -46,3 +52,4 @@
 - Images are not compressed, which may increase memory usage for larger books.
 - Performance with books containing up to 500 pages still needs to be tested.
 - Page height grows with content rather than having fixed dimensions so as to avoid cutting text or images.
+- Each layout generation requires an external AI API call, and that introduces cost and latency.

@@ -2,7 +2,7 @@
 
 A browser-based tool for generating visual book layouts from text and images.
 
-This project will reduce manual typesetting effort by generating layout alternatives for individual pages and allowing users to combine their preferred layouts into a book draft.
+The tool will reduce manual typesetting effort by generating layout alternatives for individual pages and will allow users to combine their preferred layouts into a book draft.
 
 ## Getting started
 
@@ -10,6 +10,7 @@ This project will reduce manual typesetting effort by generating layout alternat
 
 - Node.js 24 LTS
 - npm
+- OpenAI API key with available credits
 
 ### Setup
 
@@ -23,6 +24,12 @@ Create a local environment file:
 
 ```bash
 cp .env.example .env
+```
+
+Add your OpenAI API key to the `.env` file:
+
+```env
+OPENAI_API_KEY=your_api_key
 ```
 
 Start the frontend and backend:
@@ -43,7 +50,7 @@ Run linting:
 npm run lint
 ```
 
-Create a production build:
+Run TypeScript checks and build the frontend:
 
 ```bash
 npm run build
@@ -58,6 +65,7 @@ npm run build
 - Node.js
 - Express
 - Zod
+- OpenAI API
 
 ## Design Notes
 
