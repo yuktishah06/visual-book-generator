@@ -173,7 +173,7 @@ function App() {
                 disabled={!hasContent || isUploading || isGenerating}
                 onClick={handleGenerateLayouts}
               >
-                {isGenerating ? 'Generating layouts...' : 'Generate layouts'}
+                {isGenerating ? 'Generating layouts' : 'Generate layouts'}
               </button>
             </div>
 
@@ -191,7 +191,7 @@ function App() {
 
             {layoutOptions.length > 0 && !isUploading && !isGenerating && (
               <LayoutOptions
-                content={draftContent}
+                content={getValidContent(draftContent)}
                 layouts={layoutOptions}
                 onSelect={handleSelectLayout}
               />

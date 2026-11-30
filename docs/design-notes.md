@@ -24,6 +24,8 @@
 - Users can navigate through completed pages without making additional AI requests.
 - Completed books can be exported as PDFs using the browser's native print functionality. 
 - All pages are rendered temporarily during export, with print-specific styles handling page breaks and hiding application controls.
+- Layout previews and PDF exports follow a consistent A4 page format with fixed margins.
+- Layouts are checked against the available page space before selection to prevent content from overflowing.
 
 ## AI Layout Generation
 
@@ -83,3 +85,4 @@ Testing also revealed occasional missing content placements and incorrectly form
 - Retrying invalid layouts improves reliability but increases generation time and API usage.
 - PDF export relies on the browser's print functionality, so the final pagination may vary across browsers and longer content may span multiple printed pages.
 - Exporting large books requires rendering all completed pages temporarily, which increases memory usage.
+- Automatic content splitting is outside the MVP scope. Users must adjust their content if neither layout fits on a page.

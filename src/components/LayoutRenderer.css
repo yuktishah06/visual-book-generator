@@ -11,6 +11,7 @@
   border: 1px solid #e2e8f0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   color: #1f2937;
+  box-sizing: border-box;
 }
 
 .typography-serif {
@@ -68,31 +69,4 @@
   height: auto;
   max-height: 360px;
   object-fit: contain;
-}
-
-@media (max-width: 600px) {
-  .layout-page {
-    min-height: 400px;
-    padding: 20px;
-  }
-
-  .spacing-compact {
-    gap: 8px;
-  }
-
-  .spacing-normal {
-    gap: 12px;
-  }
-
-  .spacing-relaxed {
-    gap: 16px;
-  }
-
-  .layout-heading {
-    font-size: 22px;
-  }
-
-  .layout-body {
-    font-size: 13px;
-  }
 }

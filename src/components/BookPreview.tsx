@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { Book } from '../../shared/types'
-import LayoutRenderer from './LayoutRenderer'
+import BookPageFrame from './BookPageFrame'
 import BookPrint from './BookPrint'
 import './BookPreview.css'
 
@@ -53,15 +53,18 @@ export default function BookPreview({
   return (
     <section className="book-preview">
       <div className="preview-header">
-        <div>
-          <h1>{book.context.title || 'Untitled book'}</h1>
-          <p>
-            {isFinished ? 'Book draft completed' : 'Book preview'}
-            {' · '}
-            {totalPages} {totalPages === 1 ? 'page' : 'pages'}
-          </p>
-        </div>
+        <span className="preview-eyebrow">Book preview</span>
 
+        <h1>{book.context.title || 'Untitled book'}</h1>
+
+        <p className="preview-meta">
+          {isFinished ? 'Draft completed' : 'Draft in progress'}
+          {' · '}
+          {totalPages} {totalPages === 1 ? 'page' : 'pages'}
+        </p>
+      </div>
+
+      <div className="preview-toolbar">
         <div className="preview-actions">
           <button
             type="button"
@@ -69,7 +72,7 @@ export default function BookPreview({
             disabled={isExporting}
             onClick={onBack}
           >
-            {isFinished ? 'Continue editing' : 'Back to editor'}
+            ← {isFinished ? 'Continue editing' : 'Back to editor'}
           </button>
 
           {isFinished && (
@@ -79,10 +82,16 @@ export default function BookPreview({
               disabled={isExporting}
               onClick={handleExport}
             >
-              {isExporting ? 'Preparing PDF' : 'Export as PDF'}
+              {isExporting ? 'Preparing PDF...' : 'Export PDF'}
             </button>
           )}
         </div>
+
+        {isFinished && (
+          <p className="export-help">
+            Turn off headers and footers when exporting.
+          </p>
+        )}
       </div>
 
       <div className="preview-navigation">
@@ -127,14 +136,11 @@ export default function BookPreview({
       </div>
 
       <div className="preview-page">
-        <LayoutRenderer
+        <BookPageFrame
           content={page.content}
           layout={page.selectedLayout}
+          pageNumber={pageIndex + 1}
         />
-
-        <p className="preview-page-number">
-          {pageIndex + 1}
-        </p>
       </div>
 
       {isExporting && <BookPrint book={book} />}
