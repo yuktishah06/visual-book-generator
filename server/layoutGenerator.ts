@@ -10,6 +10,8 @@ import {
 import { LAYOUT_INSTRUCTIONS } from './prompts'
 import { validateLayouts } from './layoutValidator'
 
+const MAX_GENERATION_ATTEMPTS = 2
+
 export class InvalidLayoutError extends Error {
   constructor(public readonly issues: string[]) {
     super('The model returned invalid layouts.')
@@ -26,17 +28,28 @@ export async function generateLayouts(
     maxRetries: 1,
   })
 
+  // Use shorter IDs for the model and retain the original IDs.
+  const originalIds = new Map<string, string>()
+
+  const content = request.content.map((block, index) => {
+    const id = `block-${index + 1}`
+    originalIds.set(id, block.id)
+
+    return { ...block, id }
+  })
+
   const inputContent: OpenAI.Responses.ResponseInputContent[] = [
     {
       type: 'input_text',
       text: JSON.stringify({
         title: request.context.title,
         objective: request.context.objective,
+        contentIds: content.map((block) => block.id),
       }),
     },
   ]
 
-  for (const block of request.content) {
+  for (const block of content) {
     if (block.type === 'text') {
       inputContent.push({
         type: 'input_text',
@@ -62,42 +75,69 @@ export async function generateLayouts(
     }
   }
 
-  const response = await client.responses.parse({
-    model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
-    instructions: LAYOUT_INSTRUCTIONS,
-    input: [
-      {
-        role: 'user',
-        content: inputContent,
+  let errors: string[] = []
+
+  for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
+    const instructions = errors.length === 0
+      ? LAYOUT_INSTRUCTIONS
+      : `${LAYOUT_INSTRUCTIONS}
+
+The previous response failed validation:
+${errors.join('\n')}
+
+Generate both layouts again and fix these issues.`
+
+    const response = await client.responses.parse({
+      model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+      instructions,
+      input: [
+        {
+          role: 'user',
+          content: inputContent,
+        },
+      ],
+      text: {
+        format: zodTextFormat(
+          generatedLayoutsSchema,
+          'page_layouts',
+        ),
       },
-    ],
-    text: {
-      format: zodTextFormat(
-        generatedLayoutsSchema,
-        'page_layouts',
-      ),
-    },
-    max_output_tokens: 4000,
-    store: false,
-  })
+      max_output_tokens: 4000,
+      store: false,
+    })
 
-  if (
-    response.status !== 'completed' ||
-    !response.output_parsed
-  ) {
-    throw new Error('The model did not return complete layouts.')
+    if (
+      response.status !== 'completed' ||
+      !response.output_parsed
+    ) {
+      throw new Error('The model did not return complete layouts.')
+    }
+
+    const layouts = response.output_parsed.layouts.map((layout) => ({
+      ...layout,
+      id: randomUUID(),
+      style: {
+        ...layout.style,
+        accentColor: layout.style.accentColor.startsWith('#')
+          ? layout.style.accentColor
+          : `#${layout.style.accentColor}`,
+      },
+    }))
+
+    errors = validateLayouts(layouts, content)
+
+    if (errors.length === 0) {
+      return layouts.map((layout) => ({
+        ...layout,
+        placements: layout.placements.map((placement) => ({
+          ...placement,
+          contentId: originalIds.get(placement.contentId)!,
+        })),
+      }))
+    }
+
+    console.warn(`Layout generation attempt ${attempt + 1}:`, errors)
   }
-  
-  const layouts = response.output_parsed.layouts.map((layout) => ({
-    ...layout,
-    id: randomUUID(),
-  }))
 
-  const errors = validateLayouts(layouts, request.content)
-
-  if (errors.length > 0) {
-    throw new InvalidLayoutError(errors)
-  }
-
-  return layouts
+  throw new InvalidLayoutError(errors)
 }

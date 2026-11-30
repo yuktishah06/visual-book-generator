@@ -3,13 +3,34 @@
   display: grid;
   align-content: start;
   align-items: start;
-  gap: 20px;
+  gap: 16px;
   width: 100%;
   min-height: 560px;
   padding: 32px;
-  background: #fff;
+  background: #ffffff;
   border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   color: #1f2937;
+}
+
+.typography-serif {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.typography-sans-serif {
+  font-family: system-ui, sans-serif;
+}
+
+.spacing-compact {
+  gap: 12px;
+}
+
+.spacing-normal {
+  gap: 16px;
+}
+
+.spacing-relaxed {
+  gap: 24px;
 }
 
 .layout-block {
@@ -23,15 +44,16 @@
 }
 
 .layout-heading {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.5px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--accent-color, #1f2937);
 }
 
 .layout-body {
   font-size: 15px;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 
 .layout-caption {
@@ -52,7 +74,18 @@
   .layout-page {
     min-height: 400px;
     padding: 20px;
+  }
+
+  .spacing-compact {
+    gap: 8px;
+  }
+
+  .spacing-normal {
     gap: 12px;
+  }
+
+  .spacing-relaxed {
+    gap: 16px;
   }
 
   .layout-heading {

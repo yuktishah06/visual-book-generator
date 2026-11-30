@@ -28,6 +28,18 @@
 - Invalid layouts are rejected, and the user can retry generation.
 - Each generation request will contain only the current page content and book context, irrespective of how many pages are completed.
 - Content editing is disabled during generation to prevent layouts from referencing outdated content.
+- The model determines the placement, visual hierarchy, typography, accent color and spacing based on the page content and book context.
+- Short content IDs are used in AI requests and mapped back to the original IDs after validation.
+- Generated layouts are validated before rendering. If validation fails, generation is retried once with feedback on the errors.
+- Minor formatting inconsistencies, such as a missing `#` in a hex color, are handled before validation.
+
+## Prompt Evaluation and Refinement
+
+Initial testing with mixed text and image content brought up a few issues with content grouping, visual hierarchy and excessive whitespace.
+
+The prompt was refined to address these issues and guide the model towards more context-aware design decisions.
+
+Testing also revealed occasional missing content placements and incorrectly formatted accent colors. Shorter content IDs, color normalization and a retry with validation feedback were introduced to improve generation reliability.
 
 ## Book Context and Content
 
@@ -60,3 +72,6 @@
 - Page height grows with content rather than having fixed dimensions so as to avoid cutting text or images.
 - Each layout generation requires an external AI API call, and that introduces cost and latency.
 - Layout validation checks the arrangement of content but does not guarantee that the result is visually well designed.
+- The grid-based layout limits independent positioning of content across columns, which can result in uneven spacing.
+- Layout quality depends on the supplied content and the model's design decisions.
+- Retrying invalid layouts improves reliability but increases generation time and API usage.

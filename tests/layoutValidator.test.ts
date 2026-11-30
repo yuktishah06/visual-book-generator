@@ -30,6 +30,11 @@ function createLayouts(): Layout[] {
       name: 'Vertical layout',
       reasoning: 'Content arranged vertically.',
       columns: 2,
+      style: {
+        accentColor: '#1f2937',
+        typography: 'sans-serif',
+        spacing: 'normal',
+      },
       placements: [
         {
           contentId: 'text-1',
@@ -52,6 +57,11 @@ function createLayouts(): Layout[] {
       name: 'Side-by-side layout',
       reasoning: 'Content arranged side-by-side',
       columns: 2,
+      style: {
+        accentColor: '#1f2937',
+        typography: 'sans-serif',
+        spacing: 'normal',
+      },
       placements: [
         {
           contentId: 'text-1',
@@ -187,6 +197,33 @@ describe('validateLayouts', () => {
         column: 1,
         columnSpan: 1,
       })),
+    }
+
+    expect(validateLayouts(layouts, content)).toContain(
+      'The two layouts must be different.',
+    )
+  })
+
+  it('rejects invalid accent colors', () => {
+    const layouts = createLayouts()
+    layouts[0].style.accentColor = 'invalid'
+
+    expect(validateLayouts(layouts, content)).toContain(
+      'Layout 1: Invalid accent color.',
+    )
+  })
+
+  it('rejects identical arrangements with different styles', () => {
+    const layouts = createLayouts()
+
+    layouts[1] = {
+      ...layouts[0],
+      id: 'layout-2',
+      style: {
+        accentColor: '#991b1b',
+        typography: 'serif',
+        spacing: 'relaxed',
+      },
     }
 
     expect(validateLayouts(layouts, content)).toContain(

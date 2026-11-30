@@ -32,12 +32,19 @@ export interface LayoutPlacement {
   variant: BlockVariant
 }
 
+export interface LayoutStyle {
+  accentColor: string
+  typography: 'serif' | 'sans-serif'
+  spacing: 'compact' | 'normal' | 'relaxed'
+}
+
 export interface Layout {
   id: string
   name: string
   reasoning: string
   columns: number
   placements: LayoutPlacement[]
+  style: LayoutStyle
 }
 
 export interface BookPage {

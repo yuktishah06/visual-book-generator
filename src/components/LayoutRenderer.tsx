@@ -1,4 +1,5 @@
 
+import type { CSSProperties } from 'react'
 import type { ContentBlock, Layout } from '../../shared/types'
 import './LayoutRenderer.css'
 
@@ -15,14 +16,21 @@ export default function LayoutRenderer({
     content.map((block) => [block.id, block]),
   )
 
+  const pageStyle = {
+    gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))`,
+    '--accent-color': layout.style.accentColor,
+  } as CSSProperties
+
+  const placements = [...layout.placements].sort(
+    (a, b) => a.row - b.row || a.column - b.column,
+  )
+
   return (
     <div
-      className="layout-page"
-      style={{
-        gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))`,
-      }}
+      className={`layout-page typography-${layout.style.typography} spacing-${layout.style.spacing}`}
+      style={pageStyle}
     >
-      {layout.placements.map((placement) => {
+      {placements.map((placement) => {
         const block = contentById.get(placement.contentId)
 
         if (!block) return null

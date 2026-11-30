@@ -48,11 +48,18 @@ const placementSchema = z.object({
   variant: z.enum(['heading', 'body', 'caption', 'image']),
 })
 
+const layoutStyleSchema = z.object({
+  accentColor: z.string(),
+  typography: z.enum(['serif', 'sans-serif']),
+  spacing: z.enum(['compact', 'normal', 'relaxed']),
+})
+
 const layoutSchema = z.object({
   name: z.string(),
   reasoning: z.string(),
   columns: z.number().int(),
   placements: z.array(placementSchema),
+  style: layoutStyleSchema,
 })
 
 export const generatedLayoutsSchema = z.object({

@@ -10,6 +10,10 @@ function validateLayout(
 ): string[] {
   const errors: string[] = []
 
+  if (!/^#[0-9a-fA-F]{6}$/.test(layout.style.accentColor)) {
+    errors.push('Invalid accent color.')
+  }
+
   if (
     !Number.isInteger(layout.columns) ||
     layout.columns < 1 ||
