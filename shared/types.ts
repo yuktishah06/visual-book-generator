@@ -51,3 +51,18 @@ export interface Book {
   context: BookContext
   pages: BookPage[]
 }
+
+export type ImageInput = Omit<ImageBlock, 'src' | 'filename'> & {
+  dataUrl: string
+}
+
+export type ContentInput = TextBlock | ImageInput
+
+export interface GenerateLayoutsRequest {
+  context: BookContext
+  content: ContentInput[]
+}
+
+export interface GenerateLayoutsResponse {
+  layouts: Layout[]
+}

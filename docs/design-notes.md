@@ -26,6 +26,8 @@
 - Structured output is used to return layouts in the format expected by the application.
 - Generated layouts are checked for missing or duplicate content, overlapping blocks, invalid grid positions and identical arrangements before they are returned to the frontend.
 - Invalid layouts are rejected, and the user can retry generation.
+- Each generation request will contain only the current page content and book context, irrespective of how many pages are completed.
+- Content editing is disabled during generation to prevent layouts from referencing outdated content.
 
 ## Book Context and Content
 
@@ -40,6 +42,8 @@
 - Image dimensions are captured during upload to make proper layout decisions.
 - Uploads are currently limited to JPEG, PNG and WebP files, with sizes up to 10 MB each.
 - Images are processed sequentially, and editing is temporarily disabled to prevent conflicting state updates. This keeps the upload logic simple while temporarily restricting interaction.
+- Images are resized and compressed before being sent to the AI. The original images are retained for rendering the book.
+- Resized images are prepared only when generating layouts and are not stored in the book state.
 
 ## Assumptions
 

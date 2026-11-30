@@ -10,10 +10,8 @@ import type {
 import BookSetup from './components/BookSetup'
 import PageEditor from './components/PageEditor'
 import LayoutOptions from './components/LayoutOptions'
-import {
-  createSampleLayouts,
-  getValidContent,
-} from './utils/layouts'
+import { getValidContent } from './utils/layouts'
+import { generateLayouts } from './services/layoutService'
 import './App.css'
 
 function App() {
@@ -21,6 +19,8 @@ function App() {
   const [draftContent, setDraftContent] = useState<ContentBlock[]>([])
   const [layoutOptions, setLayoutOptions] = useState<Layout[]>([])
   const [isUploading, setIsUploading] = useState(false)
+  const [isGenerating, setIsGenerating] = useState(false)
+  const [generationError, setGenerationError] = useState('')
 
   function handleCreateBook(context: BookContext) {
     setBook({
@@ -31,19 +31,38 @@ function App() {
 
     setDraftContent([])
     setLayoutOptions([])
+    setGenerationError('')
   }
 
   function handleContentChange(content: ContentBlock[]) {
     setDraftContent(content)
     setLayoutOptions([])
+    setGenerationError('')
   }
 
-  function handleGenerateLayouts() {
+  async function handleGenerateLayouts() {
     const content = getValidContent(draftContent)
 
-    if (content.length === 0) return
+    if (!book || content.length === 0 || isGenerating || isUploading) {
+      return
+    }
 
-    setLayoutOptions(createSampleLayouts(content))
+    setIsGenerating(true)
+    setGenerationError('')
+    setLayoutOptions([])
+
+    try {
+      const layouts = await generateLayouts(book.context, content)
+      setLayoutOptions(layouts)
+    } catch (error) {
+      setGenerationError(
+        error instanceof Error
+          ? error.message
+          : 'Could not generate layouts. Please try again.',
+      )
+    } finally {
+      setIsGenerating(false)
+    }
   }
 
   function handleSelectLayout(layout: Layout) {
@@ -68,6 +87,7 @@ function App() {
 
     setDraftContent([])
     setLayoutOptions([])
+    setGenerationError('')
   }
 
   const hasContent = getValidContent(draftContent).length > 0
@@ -101,7 +121,7 @@ function App() {
               pageNumber={book.pages.length + 1}
               content={draftContent}
               onContentChange={handleContentChange}
-              disabled={false}
+              disabled={isGenerating}
               onUploadingChange={setIsUploading}
             />
 
@@ -109,14 +129,26 @@ function App() {
               <button
                 type="button"
                 className="primary-button"
-                disabled={!hasContent || isUploading}
+                disabled={!hasContent || isUploading || isGenerating}
                 onClick={handleGenerateLayouts}
               >
-                Generate layouts
+                {isGenerating ? 'Generating layouts...' : 'Generate layouts'}
               </button>
             </div>
 
-            {layoutOptions.length > 0 && !isUploading && (
+            {isGenerating && (
+              <p className="generation-status" role="status">
+                Designing two layouts for your page. This may take a few seconds.
+              </p>
+            )}
+
+            {generationError && (
+              <p className="generation-error" role="alert">
+                {generationError}
+              </p>
+            )}
+
+            {layoutOptions.length > 0 && !isUploading && !isGenerating && (
               <LayoutOptions
                 content={draftContent}
                 layouts={layoutOptions}
