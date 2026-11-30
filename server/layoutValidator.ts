@@ -1,0 +1,136 @@
+
+import type { Layout } from '../shared/types'
+import type { GenerateLayoutsRequest } from './schemas'
+
+type PageContent = GenerateLayoutsRequest['content']
+
+function validateLayout(
+  layout: Layout,
+  content: PageContent,
+): string[] {
+  const errors: string[] = []
+
+  if (
+    !Number.isInteger(layout.columns) ||
+    layout.columns < 1 ||
+    layout.columns > 4
+  ) {
+    return ['Layout must have between 1 and 4 columns.']
+  }
+
+  const contentById = new Map(
+    content.map((block) => [block.id, block]),
+  )
+
+  const seenIds = new Set<string>()
+  const occupiedCells = new Set<string>()
+  const occupiedRows = new Set<number>()
+
+  for (const placement of layout.placements) {
+    const { contentId, column, columnSpan, row, variant } =
+      placement
+
+    const block = contentById.get(contentId)
+
+    if (!block) {
+      errors.push(`Unknown content ID: ${contentId}.`)
+      continue
+    }
+
+    if (seenIds.has(contentId)) {
+      errors.push(`Duplicate placement for ${contentId}.`)
+    }
+
+    seenIds.add(contentId)
+
+    if (
+      (block.type === 'image' && variant !== 'image') ||
+      (block.type === 'text' &&
+        !['heading', 'body', 'caption'].includes(variant))
+    ) {
+      errors.push(`Invalid variant for ${contentId}.`)
+    }
+
+    const validPosition =
+      Number.isInteger(row) &&
+      Number.isInteger(column) &&
+      Number.isInteger(columnSpan) &&
+      row >= 1 &&
+      row <= content.length &&
+      column >= 1 &&
+      columnSpan >= 1 &&
+      column + columnSpan - 1 <= layout.columns
+
+    if (!validPosition) {
+      errors.push(`Invalid grid position for ${contentId}.`)
+      continue
+    }
+
+    occupiedRows.add(row)
+
+    for (let col = column; col < column + columnSpan; col++) {
+      const cell = `${row}:${col}`
+
+      if (occupiedCells.has(cell)) {
+        errors.push(`Overlapping placement at row ${row}, column ${col}.`)
+      }
+
+      occupiedCells.add(cell)
+    }
+  }
+
+  for (const block of content) {
+    if (!seenIds.has(block.id)) {
+      errors.push(`Missing placement for ${block.id}.`)
+    }
+  }
+
+  const lastRow = Math.max(0, ...occupiedRows)
+
+  for (let row = 1; row <= lastRow; row++) {
+    if (!occupiedRows.has(row)) {
+      errors.push(`Empty row at position ${row}.`)
+    }
+  }
+
+  return errors
+}
+
+// Compare the actual arrangement rather than layout names or IDs.
+function getLayoutSignature(layout: Layout): string {
+  const placements = layout.placements
+    .map((placement) => ({
+      contentId: placement.contentId,
+      row: placement.row,
+      start: (placement.column - 1) / layout.columns,
+      width: placement.columnSpan / layout.columns,
+      variant: placement.variant,
+    }))
+    .sort((a, b) => a.contentId.localeCompare(b.contentId))
+
+  return JSON.stringify(placements)
+}
+
+export function validateLayouts(
+  layouts: Layout[],
+  content: PageContent,
+): string[] {
+  if (layouts.length !== 2) {
+    return ['Exactly two layouts are required.']
+  }
+
+  const errors = layouts.flatMap((layout, index) =>
+    validateLayout(layout, content).map(
+      (error) => `Layout ${index + 1}: ${error}`,
+    ),
+  )
+
+  if (
+    errors.length === 0 &&
+    getLayoutSignature(layouts[0]) === getLayoutSignature(layouts[1])
+  ) {
+    errors.push('The two layouts must be different.')
+  }
+
+  return errors
+}

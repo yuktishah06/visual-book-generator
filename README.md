@@ -56,6 +56,12 @@ Run TypeScript checks and build the frontend:
 npm run build
 ```
 
+Run unit tests:
+
+```bash
+npm test
+```
+
 ## Tech stack
 
 - React

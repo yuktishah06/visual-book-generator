@@ -8,6 +8,14 @@ import {
   type GenerateLayoutsRequest,
 } from './schemas'
 import { LAYOUT_INSTRUCTIONS } from './prompts'
+import { validateLayouts } from './layoutValidator'
+
+export class InvalidLayoutError extends Error {
+  constructor(public readonly issues: string[]) {
+    super('The model returned invalid layouts.')
+    this.name = 'InvalidLayoutError'
+  }
+}
 
 export async function generateLayouts(
   request: GenerateLayoutsRequest,
@@ -79,9 +87,17 @@ export async function generateLayouts(
   ) {
     throw new Error('The model did not return complete layouts.')
   }
-
-  return response.output_parsed.layouts.map((layout) => ({
+  
+  const layouts = response.output_parsed.layouts.map((layout) => ({
     ...layout,
     id: randomUUID(),
   }))
+
+  const errors = validateLayouts(layouts, request.content)
+
+  if (errors.length > 0) {
+    throw new InvalidLayoutError(errors)
+  }
+
+  return layouts
 }

@@ -29,7 +29,16 @@ export const generateLayoutsRequestSchema = z.object({
       imageInputSchema,
     ]),
   ).min(1).max(30),
-})
+}).refine(
+  ({ content }) => {
+    const ids = content.map((block) => block.id)
+    return new Set(ids).size === ids.length
+  },
+  {
+    message: 'Content IDs must be unique.',
+    path: ['content'],
+  },
+)
 
 const placementSchema = z.object({
   contentId: z.string(),

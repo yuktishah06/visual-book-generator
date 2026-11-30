@@ -3,7 +3,7 @@ import 'dotenv/config'
 import express from 'express'
 import OpenAI from 'openai'
 import { generateLayoutsRequestSchema } from './schemas'
-import { generateLayouts } from './layoutGenerator'
+import { generateLayouts, InvalidLayoutError } from './layoutGenerator'
 
 const app = express()
 const port = Number(process.env.PORT || 3001)
@@ -37,6 +37,14 @@ app.post('/api/layouts', async (req, res) => {
 
     res.json({ layouts })
   } catch (error) {
+    if (error instanceof InvalidLayoutError) {
+    console.warn('Invalid generated layouts:', error.issues)
+
+    res.status(502).json({
+        error: 'The generated layouts were invalid. Please try again.',
+    })
+    return
+    }
     console.error(
       'Layout generation failed:',
       error instanceof OpenAI.APIError

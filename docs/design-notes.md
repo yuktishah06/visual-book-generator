@@ -24,6 +24,8 @@
 - The AI receives the current page's content and book context instead of the entire book.
 - Text and images are sent together so the AI can make layout decisions based on both.
 - Structured output is used to return layouts in the format expected by the application.
+- Generated layouts are checked for missing or duplicate content, overlapping blocks, invalid grid positions and identical arrangements before they are returned to the frontend.
+- Invalid layouts are rejected, and the user can retry generation.
 
 ## Book Context and Content
 
@@ -53,3 +55,4 @@
 - Performance with books containing up to 500 pages still needs to be tested.
 - Page height grows with content rather than having fixed dimensions so as to avoid cutting text or images.
 - Each layout generation requires an external AI API call, and that introduces cost and latency.
+- Layout validation checks the arrangement of content but does not guarantee that the result is visually well designed.
