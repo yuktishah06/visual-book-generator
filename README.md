@@ -4,6 +4,15 @@ A browser-based tool for generating visual book layouts from text and images.
 
 The tool will reduce manual typesetting effort by generating layout alternatives for individual pages and will allow users to combine their preferred layouts into a book draft.
 
+## Features
+
+- Create a book with an optional title and objective.
+- Add text and images to individual pages.
+- Generate two AI-designed layout options based on page content and book context.
+- Select a preferred layout for each page.
+- Preview and navigate through completed book pages.
+- Export the completed book as a PDF using browser printing.
+
 ## Getting started
 
 ### Prerequisites

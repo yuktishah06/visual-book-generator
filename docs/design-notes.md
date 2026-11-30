@@ -13,11 +13,17 @@
 - The current page draft is managed separately from completed pages.
 - React state is sufficient for the current workflow, so a separate state management library is not needed.
 - Only the selected layout is stored along with completed pages. Unselected layouts are discarded.
+- The editor and book preview share the same book state, allowing users to return to the editor without losing completed pages or unfinished content.
 
 ## Layout Rendering
 
 - Layouts use grid-based instructions instead of generated HTML or fixed templates, making them flexible and easier to validate.
 - Layout options are cleared whenever the page content changes so that outdated layouts are not shown.
+- The book preview reuses the same renderer used for layout alternatives.
+- Only the currently selected page is rendered in the book preview to avoid rendering all pages at once for larger books.
+- Users can navigate through completed pages without making additional AI requests.
+- Completed books can be exported as PDFs using the browser's native print functionality. 
+- All pages are rendered temporarily during export, with print-specific styles handling page breaks and hiding application controls.
 
 ## AI Layout Generation
 
@@ -75,3 +81,5 @@ Testing also revealed occasional missing content placements and incorrectly form
 - The grid-based layout limits independent positioning of content across columns, which can result in uneven spacing.
 - Layout quality depends on the supplied content and the model's design decisions.
 - Retrying invalid layouts improves reliability but increases generation time and API usage.
+- PDF export relies on the browser's print functionality, so the final pagination may vary across browsers and longer content may span multiple printed pages.
+- Exporting large books requires rendering all completed pages temporarily, which increases memory usage.

@@ -10,6 +10,7 @@ import type {
 import BookSetup from './components/BookSetup'
 import PageEditor from './components/PageEditor'
 import LayoutOptions from './components/LayoutOptions'
+import BookPreview from './components/BookPreview'
 import { getValidContent } from './utils/layouts'
 import { generateLayouts } from './services/layoutService'
 import './App.css'
@@ -21,6 +22,7 @@ function App() {
   const [isUploading, setIsUploading] = useState(false)
   const [isGenerating, setIsGenerating] = useState(false)
   const [generationError, setGenerationError] = useState('')
+  const [view, setView] = useState<'editor' | 'preview' | 'finished'>('editor')
 
   function handleCreateBook(context: BookContext) {
     setBook({
@@ -32,6 +34,7 @@ function App() {
     setDraftContent([])
     setLayoutOptions([])
     setGenerationError('')
+    setView('editor')
   }
 
   function handleContentChange(content: ContentBlock[]) {
@@ -103,6 +106,12 @@ function App() {
       <main className="app">
         {book === null ? (
           <BookSetup onCreateBook={handleCreateBook} />
+        ) : view !== 'editor' ? (
+          <BookPreview
+            book={book}
+            isFinished={view === 'finished'}
+            onBack={() => setView('editor')}
+          />
         ) : (
           <section className="book-workspace">
             <h1>{book.context.title || 'Untitled book'}</h1>
@@ -115,6 +124,38 @@ function App() {
               {book.pages.length}{' '}
               {book.pages.length === 1 ? 'page' : 'pages'} created
             </p>
+
+            {book.pages.length > 0 && (
+              <div className="book-actions">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={isGenerating || isUploading}
+                  onClick={() => setView('preview')}
+                >
+                  Preview book
+                </button>
+
+                <button
+                  type="button"
+                  className="primary-button"
+                  disabled={
+                    isGenerating ||
+                    isUploading ||
+                    hasContent
+                  }
+                  onClick={() => setView('finished')}
+                >
+                  Finish book
+                </button>
+
+                {hasContent && (
+                  <p className="finish-help">
+                    Complete the current page before finishing the book.
+                  </p>
+                )}
+              </div>
+            )}
 
             <PageEditor
               key={book.pages.length}
