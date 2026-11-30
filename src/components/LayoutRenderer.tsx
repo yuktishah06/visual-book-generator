@@ -41,7 +41,7 @@ export default function LayoutRenderer({
             className={`layout-block layout-${placement.variant}`}
             style={{
               gridColumn: `${placement.column} / span ${placement.columnSpan}`,
-              gridRow: placement.row,
+              gridRow: `${placement.row} / span ${placement.rowSpan}`,
             }}
           >
             {block.type === 'image' ? (

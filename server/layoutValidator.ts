@@ -31,8 +31,14 @@ function validateLayout(
   const occupiedRows = new Set<number>()
 
   for (const placement of layout.placements) {
-    const { contentId, column, columnSpan, row, variant } =
-      placement
+    const {
+      contentId,
+      column,
+      columnSpan,
+      row,
+      rowSpan,
+      variant,
+    } = placement
 
     const block = contentById.get(contentId)
 
@@ -59,8 +65,10 @@ function validateLayout(
       Number.isInteger(row) &&
       Number.isInteger(column) &&
       Number.isInteger(columnSpan) &&
+      Number.isInteger(rowSpan) &&
       row >= 1 &&
-      row <= content.length &&
+      rowSpan >= 1 &&
+      row + rowSpan - 1 <= content.length &&
       column >= 1 &&
       columnSpan >= 1 &&
       column + columnSpan - 1 <= layout.columns
@@ -70,16 +78,25 @@ function validateLayout(
       continue
     }
 
-    occupiedRows.add(row)
+    // Check every cell covered by the placement.
+    for (let r = row; r < row + rowSpan; r++) {
+      occupiedRows.add(r)
 
-    for (let col = column; col < column + columnSpan; col++) {
-      const cell = `${row}:${col}`
+      for (
+        let col = column;
+        col < column + columnSpan;
+        col++
+      ) {
+        const cell = `${r}:${col}`
 
-      if (occupiedCells.has(cell)) {
-        errors.push(`Overlapping placement at row ${row}, column ${col}.`)
+        if (occupiedCells.has(cell)) {
+          errors.push(
+            `Overlapping placement at row ${r}, column ${col}.`,
+          )
+        }
+
+        occupiedCells.add(cell)
       }
-
-      occupiedCells.add(cell)
     }
   }
 
@@ -106,6 +123,7 @@ function getLayoutSignature(layout: Layout): string {
     .map((placement) => ({
       contentId: placement.contentId,
       row: placement.row,
+      rowSpan: placement.rowSpan,
       start: (placement.column - 1) / layout.columns,
       width: placement.columnSpan / layout.columns,
       variant: placement.variant,

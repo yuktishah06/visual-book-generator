@@ -29,6 +29,7 @@ export interface LayoutPlacement {
   column: number
   columnSpan: number
   row: number
+  rowSpan: number
   variant: BlockVariant
 }
 

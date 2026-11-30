@@ -41,6 +41,7 @@ function createLayouts(): Layout[] {
           column: 1,
           columnSpan: 2,
           row: 1,
+          rowSpan: 1,
           variant: 'heading',
         },
         {
@@ -48,6 +49,7 @@ function createLayouts(): Layout[] {
           column: 1,
           columnSpan: 2,
           row: 2,
+          rowSpan: 1,
           variant: 'image',
         },
       ],
@@ -68,6 +70,7 @@ function createLayouts(): Layout[] {
           column: 1,
           columnSpan: 1,
           row: 1,
+          rowSpan: 1,
           variant: 'heading',
         },
         {
@@ -75,6 +78,7 @@ function createLayouts(): Layout[] {
           column: 2,
           columnSpan: 1,
           row: 1,
+          rowSpan: 1,
           variant: 'image',
         },
       ],
@@ -229,6 +233,100 @@ describe('validateLayouts', () => {
     expect(validateLayouts(layouts, content)).toContain(
       'The two layouts must be different.',
     )
+  })
+
+  it('accepts an image spanning multiple rows beside related text', () => {
+    const layouts = createLayouts()
+
+    const extendedContent: GenerateLayoutsRequest['content'] = [
+      ...content,
+      {
+        id: 'text-2',
+        type: 'text',
+        text: 'Explore the details of our latest collection.',
+      },
+    ]
+
+    layouts[0].placements.push({
+      contentId: 'text-2',
+      column: 1,
+      columnSpan: 2,
+      row: 3,
+      rowSpan: 1,
+      variant: 'body',
+    })
+
+    layouts[1].placements[1].rowSpan = 2
+
+    layouts[1].placements.push({
+      contentId: 'text-2',
+      column: 1,
+      columnSpan: 1,
+      row: 2,
+      rowSpan: 1,
+      variant: 'body',
+    })
+
+    expect(
+      validateLayouts(layouts, extendedContent),
+    ).toEqual([])
+  })
+
+  it('rejects overlapping placements caused by vertical spanning', () => {
+    const layouts = createLayouts()
+
+    layouts[0].placements[0].rowSpan = 2
+
+    expect(validateLayouts(layouts, content)).toContain(
+      'Layout 1: Overlapping placement at row 2, column 1.',
+    )
+  })
+
+  it.each([0, -1, 1.5])(
+    'rejects an invalid row span of %s',
+    (rowSpan) => {
+      const layouts = createLayouts()
+
+      layouts[0].placements[0].rowSpan = rowSpan
+
+      expect(validateLayouts(layouts, content)).toContain(
+        'Layout 1: Invalid grid position for text-1.',
+      )
+    },
+  )
+
+  it('rejects a row span extending beyond the grid', () => {
+    const layouts = createLayouts()
+
+    layouts[0].placements[1].rowSpan = 2
+
+    expect(validateLayouts(layouts, content)).toContain(
+      'Layout 1: Invalid grid position for image-1.',
+    )
+  })
+
+  it('recognizes rows occupied through vertical spanning', () => {
+    const layouts = createLayouts()
+
+    layouts[1].placements[1].rowSpan = 2
+
+    expect(validateLayouts(layouts, content)).toEqual([])
+  })
+
+  it('recognizes layouts with different vertical allocations', () => {
+    const layouts = createLayouts()
+
+    layouts[0] = {
+      ...layouts[1],
+      id: 'layout-1',
+      placements: layouts[1].placements.map((placement) => ({
+        ...placement,
+      })),
+    }
+
+    layouts[1].placements[1].rowSpan = 2
+
+    expect(validateLayouts(layouts, content)).toEqual([])
   })
 })
 

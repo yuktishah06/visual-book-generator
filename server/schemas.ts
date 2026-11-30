@@ -56,12 +56,8 @@ const placementSchema = z.object({
   column: z.number().int(),
   columnSpan: z.number().int(),
   row: z.number().int(),
-  variant: z.enum([
-    'heading',
-    'body',
-    'caption',
-    'image',
-  ]),
+  rowSpan: z.number().int(),
+  variant: z.enum(['heading', 'body', 'caption', 'image']),
 })
 
 const layoutStyleSchema = z.object({

@@ -250,6 +250,7 @@ describe('BookPreview', () => {
       column: 1,
       columnSpan: 1,
       row: 3,
+      rowSpan: 1,
       variant: 'image',
     })
 

@@ -36,6 +36,7 @@ export function createTestBook(pageCount: number): Book {
             column: 1,
             columnSpan: 1,
             row: 1,
+            rowSpan: 1,
             variant: 'heading',
           },
           {
@@ -43,6 +44,7 @@ export function createTestBook(pageCount: number): Book {
             column: 1,
             columnSpan: 1,
             row: 2,
+            rowSpan: 1,
             variant: 'body',
           },
         ],

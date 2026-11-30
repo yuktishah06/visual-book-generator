@@ -14,29 +14,36 @@ When designing the page:
 - Prefer compact spacing and smaller image allocations when the page contains a lot of content.
 - Maintain readable text sizes rather than trying to fit excessive content into a page.
 - Identify headings based on their meaning and importance, not just text length.
-- Use one main heading where appropriate and keep supporting text close to it.
-- Keep headings close to their supporting text.
+- Use one main heading where appropriate and keep related text visually grouped.
 - Consider the length of each text block and the dimensions and subject of each image when allocating space.
 - Distinguish main photographs from supporting images such as logos and icons.
 - Give more space to important content.
-- Consider the height of adjacent blocks when placing content in the same row.
-- Avoid large gaps between related blocks and narrow columns for long paragraphs.
+- Use vertical spanning when an image should sit alongside multiple related text blocks.
+- Avoid placing a short heading in the same row as a tall image if it creates a large gap before the supporting text.
+- Use asymmetric compositions when appropriate for the content and book objective.
+- Balance visual weight across the page and avoid unnecessary gaps between related blocks.
+- Avoid narrow columns for long paragraphs.
 - Maintain a clear reading order.
-- Pick an accent color and font style that suit the book's context.
+- Choose an accent color and font style that complement the imagery and suit the book's context.
 - Adjust spacing based on the amount of content.
 
 Layout constraints:
 - Use between 1 and 4 columns.
-- Row and column positions would start at 1.
-- Each block occupies one row but can be spread across multiple columns.
+- Row and column positions start at 1.
+- Each placement must specify a column, columnSpan, row and rowSpan.
+- All grid positions and spans must be positive integers.
+- Use rowSpan of 1 for blocks that occupy a single row.
+- Blocks may span multiple rows or columns when appropriate.
 - Each layout must include every ID from contentIds exactly once.
 - Check that all text and image blocks are included before returning the layouts.
 - Do not change, add or remove any content.
-- Blocks cannot overlap or extend beyond the grid.
-- Do not leave empty rows.
+- Blocks cannot overlap, including cells covered by rowSpan and columnSpan.
+- Blocks cannot extend beyond the available columns.
+- The final occupied row must not exceed the number of content blocks.
+- Do not leave completely empty rows.
 - Images must use the image variant. Text must use heading, body or caption.
 - Use a hex accent color in #RRGGBB format (e.g. #1F2937) that is readable on a white background.
-- The two layouts must differ either in arrangement, in width or in text hierarchy.
+- The two layouts must differ meaningfully in arrangement, horizontal or vertical allocation, or text hierarchy. Changes in color or font alone are not sufficient.
 
 Give each layout a short name and explain why it works in no more than 30 words.
 

@@ -1,6 +1,7 @@
 
 .layout-page {
   display: grid;
+  grid-auto-rows: min-content;
   align-content: start;
   align-items: start;
   gap: 16px;
