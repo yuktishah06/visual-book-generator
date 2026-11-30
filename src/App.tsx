@@ -8,6 +8,7 @@ import type {
   Layout,
 } from '../shared/types'
 import BookSetup from './components/BookSetup'
+import BookDetailsEditor from './components/BookDetailsEditor'
 import PageEditor from './components/PageEditor'
 import LayoutOptions from './components/LayoutOptions'
 import BookPreview from './components/BookPreview'
@@ -23,6 +24,7 @@ function App() {
   const [isGenerating, setIsGenerating] = useState(false)
   const [generationError, setGenerationError] = useState('')
   const [view, setView] = useState<'editor' | 'preview' | 'finished'>('editor')
+  const [isEditingDetails, setIsEditingDetails] = useState(false)
 
   function handleCreateBook(context: BookContext) {
     setBook({
@@ -35,6 +37,31 @@ function App() {
     setLayoutOptions([])
     setGenerationError('')
     setView('editor')
+    setIsEditingDetails(false)
+  }
+
+  function handleUpdateBookContext(context: BookContext) {
+    if (!book) return
+
+    const hasChanged =
+      book.context.title !== context.title ||
+      book.context.objective !== context.objective
+
+    if (hasChanged) {
+      setBook((currentBook) => {
+        if (!currentBook) return currentBook
+
+        return {
+          ...currentBook,
+          context,
+        }
+      })
+
+      setLayoutOptions([])
+      setGenerationError('')
+    }
+
+    setIsEditingDetails(false)
   }
 
   function handleContentChange(content: ContentBlock[]) {
@@ -46,7 +73,13 @@ function App() {
   async function handleGenerateLayouts() {
     const content = getValidContent(draftContent)
 
-    if (!book || content.length === 0 || isGenerating || isUploading) {
+    if (
+      !book ||
+      content.length === 0 ||
+      isGenerating ||
+      isUploading ||
+      isEditingDetails
+    ) {
       return
     }
 
@@ -114,10 +147,31 @@ function App() {
           />
         ) : (
           <section className="book-workspace">
-            <h1>{book.context.title || 'Untitled book'}</h1>
+            <div className="book-title-row">
+              <h1>{book.context.title || 'Untitled book'}</h1>
 
-            {book.context.objective && (
-              <p>{book.context.objective}</p>
+              {!isEditingDetails && (
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={isGenerating || isUploading}
+                  onClick={() => setIsEditingDetails(true)}
+                >
+                  Edit details
+                </button>
+              )}
+            </div>
+
+            {isEditingDetails ? (
+              <BookDetailsEditor
+                context={book.context}
+                onSave={handleUpdateBookContext}
+                onCancel={() => setIsEditingDetails(false)}
+              />
+            ) : (
+              book.context.objective && (
+                <p>{book.context.objective}</p>
+              )
             )}
 
             <p className="page-count" aria-live="polite">
@@ -130,7 +184,11 @@ function App() {
                 <button
                   type="button"
                   className="secondary-button"
-                  disabled={isGenerating || isUploading}
+                  disabled={
+                    isGenerating ||
+                    isUploading ||
+                    isEditingDetails
+                  }
                   onClick={() => setView('preview')}
                 >
                   Preview book
@@ -142,7 +200,8 @@ function App() {
                   disabled={
                     isGenerating ||
                     isUploading ||
-                    hasContent
+                    hasContent ||
+                    isEditingDetails
                   }
                   onClick={() => setView('finished')}
                 >
@@ -162,7 +221,7 @@ function App() {
               pageNumber={book.pages.length + 1}
               content={draftContent}
               onContentChange={handleContentChange}
-              disabled={isGenerating}
+              disabled={isGenerating || isEditingDetails}
               onUploadingChange={setIsUploading}
             />
 
@@ -170,7 +229,12 @@ function App() {
               <button
                 type="button"
                 className="primary-button"
-                disabled={!hasContent || isUploading || isGenerating}
+                disabled={
+                  !hasContent ||
+                  isUploading ||
+                  isGenerating ||
+                  isEditingDetails
+                }
                 onClick={handleGenerateLayouts}
               >
                 {isGenerating ? 'Generating layouts' : 'Generate layouts'}
@@ -189,13 +253,16 @@ function App() {
               </p>
             )}
 
-            {layoutOptions.length > 0 && !isUploading && !isGenerating && (
-              <LayoutOptions
-                content={getValidContent(draftContent)}
-                layouts={layoutOptions}
-                onSelect={handleSelectLayout}
-              />
-            )}
+            {layoutOptions.length > 0 &&
+              !isUploading &&
+              !isGenerating &&
+              !isEditingDetails && (
+                <LayoutOptions
+                  content={getValidContent(draftContent)}
+                  layouts={layoutOptions}
+                  onSelect={handleSelectLayout}
+                />
+              )}
           </section>
         )}
       </main>
