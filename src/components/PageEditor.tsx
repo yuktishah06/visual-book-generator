@@ -2,6 +2,10 @@
 import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import type { ContentBlock } from '../../shared/types'
+import {
+  MAX_CONTENT_BLOCKS,
+  MAX_TEXT_BLOCK_LENGTH,
+} from '../../shared/limits'
 import { createImageBlock } from '../utils/images'
 
 interface PageEditorProps {
@@ -23,7 +27,16 @@ export default function PageEditor({
   const [isUploading, setIsUploading] = useState(false)
   const [uploadErrors, setUploadErrors] = useState<string[]>([])
 
+  const remainingSlots = Math.max(
+    0,
+    MAX_CONTENT_BLOCKS - content.length,
+  )
+
+  const isPageFull = remainingSlots === 0
+
   function addTextBlock() {
+    if (isPageFull || isUploading || disabled) return
+
     onContentChange([
       ...content,
       {
@@ -54,21 +67,36 @@ export default function PageEditor({
     onContentChange(
       content.filter((block) => block.id !== id),
     )
+
+    setUploadErrors([])
   }
 
   async function handleImageUpload(
-    event: ChangeEvent<HTMLInputElement>,
+    event: ChangeEvent<HTMLInputElement>
   ) {
     const files = Array.from(event.target.files ?? [])
-
-    // Allow the same file to be selected again.
     event.target.value = ''
 
-    if (files.length === 0) return
+    if (files.length === 0 || isUploading || disabled) {
+      return
+    }
+
+    setUploadErrors([])
+
+    if (files.length > remainingSlots) {
+      setUploadErrors([
+        remainingSlots === 0
+          ? 'This page has reached its content block limit.'
+          : `You can add up to ${remainingSlots} more ${
+              remainingSlots === 1 ? 'image' : 'images'
+            } to this page.`,
+      ])
+
+      return
+    }
 
     setIsUploading(true)
     onUploadingChange(true)
-    setUploadErrors([])
 
     const newBlocks: ContentBlock[] = []
     const errors: string[] = []
@@ -98,33 +126,39 @@ export default function PageEditor({
     }
   }
 
-  // Number text and image blocks separately.
   let textCount = 0
   let imageCount = 0
 
   const numberedContent = content.map((block) => ({
     block,
-    number: block.type === 'text' ? ++textCount : ++imageCount,
+    number:
+      block.type === 'text'
+        ? ++textCount
+        : ++imageCount,
   }))
 
   return (
     <section className="page-editor">
       <div className="editor-header">
         <h2>Page {pageNumber}</h2>
+
         <span className="content-count">
-          {content.length} {content.length === 1 ? 'block' : 'blocks'}
+          {content.length}{' '}
+          {content.length === 1 ? 'block' : 'blocks'}
         </span>
       </div>
 
       <p className="editor-description">
-        Add the content you want to include on this page.
+        Add the content you would like to include on this page.
       </p>
 
       <div className="content-list">
         {content.length === 0 && (
           <div className="editor-empty">
             <p>No content added yet.</p>
-            <p>Add some text or upload an image to get started.</p>
+            <p>
+              Add some text or upload an image to get started.
+            </p>
           </div>
         )}
 
@@ -156,11 +190,12 @@ export default function PageEditor({
               <textarea
                 id={`text-${block.id}`}
                 value={block.text}
+                maxLength={MAX_TEXT_BLOCK_LENGTH}
                 disabled={isUploading || disabled}
                 onChange={(event) =>
                   updateTextBlock(block.id, event.target.value)
                 }
-                placeholder="Enter your text here."
+                placeholder="Enter your text here..."
                 rows={4}
               />
             ) : (
@@ -171,6 +206,7 @@ export default function PageEditor({
                   <p className="image-filename">
                     {block.filename}
                   </p>
+
                   <p className="image-dimensions">
                     {block.width} × {block.height} px
                   </p>
@@ -185,7 +221,7 @@ export default function PageEditor({
         <button
           type="button"
           className="secondary-button"
-          disabled={isUploading || disabled}
+          disabled={isUploading || disabled || isPageFull}
           onClick={addTextBlock}
         >
           + Add text
@@ -194,7 +230,7 @@ export default function PageEditor({
         <button
           type="button"
           className="secondary-button"
-          disabled={isUploading || disabled}
+          disabled={isUploading || disabled || isPageFull}
           onClick={() => fileInputRef.current?.click()}
         >
           {isUploading ? 'Adding images...' : '+ Add images'}
@@ -206,13 +242,21 @@ export default function PageEditor({
           accept="image/jpeg,image/png,image/webp"
           multiple
           hidden
-          disabled={isUploading || disabled}
+          disabled={isUploading || disabled || isPageFull}
           onChange={handleImageUpload}
         />
       </div>
 
+      {isPageFull && (
+        <p className="upload-help" role="status">
+          You have reached the limit of {MAX_CONTENT_BLOCKS} content
+          blocks for this page. Remove a block to add more.
+        </p>
+      )}
+
       <p className="upload-help">
-        You can upload JPEG, PNG or WebP images, with a maximum file size of 10 MB per image.
+        You can upload JPEG, PNG or WebP images, with a maximum
+        file size of 10 MB per image.
       </p>
 
       {uploadErrors.length > 0 && (

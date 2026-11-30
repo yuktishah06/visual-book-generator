@@ -2,6 +2,10 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { BookContext } from '../../shared/types'
+import {
+  MAX_BOOK_TITLE_LENGTH,
+  MAX_BOOK_OBJECTIVE_LENGTH,
+} from '../../shared/limits'
 
 interface BookDetailsEditorProps {
   context: BookContext
@@ -38,8 +42,9 @@ export default function BookDetailsEditor({
 
         <input
           id="edit-book-title"
+          type="text"
           value={title}
-          maxLength={500}
+          maxLength={MAX_BOOK_TITLE_LENGTH}
           onChange={(event) => setTitle(event.target.value)}
           placeholder="Enter your book title"
         />
@@ -53,7 +58,7 @@ export default function BookDetailsEditor({
         <textarea
           id="edit-book-objective"
           value={objective}
-          maxLength={5000}
+          maxLength={MAX_BOOK_OBJECTIVE_LENGTH}
           rows={4}
           onChange={(event) => setObjective(event.target.value)}
           placeholder="Tell us what your book is about and how you'd like it to look..."
@@ -61,7 +66,7 @@ export default function BookDetailsEditor({
       </div>
 
       <p className="field-help">
-        Changes to the objective will apply to future layouts.
+        Changes to the book details will apply to future layouts.
         Completed pages will stay unchanged.
       </p>
 

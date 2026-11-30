@@ -2,6 +2,10 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { BookContext } from '../../shared/types'
+import {
+  MAX_BOOK_TITLE_LENGTH,
+  MAX_BOOK_OBJECTIVE_LENGTH,
+} from '../../shared/limits'
 
 interface BookSetupProps {
   onCreateBook: (context: BookContext) => void
@@ -34,10 +38,12 @@ export default function BookSetup({ onCreateBook }: BookSetupProps) {
           <label htmlFor="book-title">
             Book title <span>(optional)</span>
           </label>
+
           <input
             id="book-title"
             type="text"
             value={title}
+            maxLength={MAX_BOOK_TITLE_LENGTH}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="e.g. The Spirit of Indian Painting"
           />
@@ -47,14 +53,17 @@ export default function BookSetup({ onCreateBook }: BookSetupProps) {
           <label htmlFor="book-objective">
             Book objective <span>(optional)</span>
           </label>
+
           <textarea
             id="book-objective"
             value={objective}
+            maxLength={MAX_BOOK_OBJECTIVE_LENGTH}
             onChange={(event) => setObjective(event.target.value)}
-            placeholder="Tell us a little about your book."
+            placeholder="Tell us what your book is about and how you'd like it to look..."
             rows={4}
             aria-describedby="objective-help"
           />
+
           <p id="objective-help" className="field-help">
             This context will help AI make better layout decisions.
           </p>

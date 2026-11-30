@@ -1,10 +1,17 @@
 
 import { z } from 'zod'
+import {
+  MAX_BOOK_TITLE_LENGTH,
+  MAX_BOOK_OBJECTIVE_LENGTH,
+  MAX_TEXT_BLOCK_LENGTH,
+  MAX_CONTENT_BLOCKS,
+  MAX_IMAGE_DATA_URL_LENGTH,
+} from '../shared/limits'
 
 const textInputSchema = z.object({
   id: z.string().min(1),
   type: z.literal('text'),
-  text: z.string().trim().min(1).max(20000),
+  text: z.string().trim().min(1).max(MAX_TEXT_BLOCK_LENGTH),
 })
 
 const imageInputSchema = z.object({
@@ -13,39 +20,48 @@ const imageInputSchema = z.object({
   alt: z.string(),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
-  dataUrl: z.string().regex(
-    /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/,
-  ).max(2_000_000),
+  dataUrl: z
+    .string()
+    .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/)
+    .max(MAX_IMAGE_DATA_URL_LENGTH),
 })
 
 export const generateLayoutsRequestSchema = z.object({
   context: z.object({
-    title: z.string().max(500),
-    objective: z.string().max(5000),
+    title: z.string().max(MAX_BOOK_TITLE_LENGTH),
+    objective: z.string().max(MAX_BOOK_OBJECTIVE_LENGTH),
   }),
-  content: z.array(
-    z.discriminatedUnion('type', [
-      textInputSchema,
-      imageInputSchema,
-    ]),
-  ).min(1).max(30),
-}).refine(
-  ({ content }) => {
-    const ids = content.map((block) => block.id)
-    return new Set(ids).size === ids.length
-  },
-  {
-    message: 'Content IDs must be unique.',
-    path: ['content'],
-  },
-)
+
+  content: z
+    .array(
+      z.discriminatedUnion('type', [
+        textInputSchema,
+        imageInputSchema,
+      ]),
+    )
+    .min(1)
+    .max(MAX_CONTENT_BLOCKS)
+    .refine(
+      (content) =>
+        new Set(content.map((block) => block.id)).size ===
+        content.length,
+      {
+        message: 'Content block IDs must be unique.',
+      },
+    ),
+})
 
 const placementSchema = z.object({
   contentId: z.string(),
   column: z.number().int(),
   columnSpan: z.number().int(),
   row: z.number().int(),
-  variant: z.enum(['heading', 'body', 'caption', 'image']),
+  variant: z.enum([
+    'heading',
+    'body',
+    'caption',
+    'image',
+  ]),
 })
 
 const layoutStyleSchema = z.object({

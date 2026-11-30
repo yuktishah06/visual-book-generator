@@ -19,11 +19,13 @@ export default function BookPreview({
 }: BookPreviewProps) {
   const [pageIndex, setPageIndex] = useState(0)
   const [isExporting, setIsExporting] = useState(false)
+  const [exportError, setExportError] = useState('')
 
   async function handleExport() {
     const originalTitle = document.title
 
     flushSync(() => {
+      setExportError('')
       setIsExporting(true)
     })
 
@@ -32,13 +34,17 @@ export default function BookPreview({
         '.book-print img'
       )
 
-      await Promise.allSettled(
+      await Promise.all(
         Array.from(images, (image) => image.decode())
       )
 
       document.title = book.context.title.trim() || 'Visual Book'
 
       window.print()
+    } catch {
+      setExportError(
+        'Could not prepare the PDF. Please try exporting again.',
+      )
     } finally {
       document.title = originalTitle
       setIsExporting(false)
@@ -93,6 +99,12 @@ export default function BookPreview({
           </p>
         )}
       </div>
+
+      {exportError && (
+        <p className="export-error" role="alert">
+          {exportError}
+        </p>
+      )}
 
       <div className="preview-navigation">
         <button

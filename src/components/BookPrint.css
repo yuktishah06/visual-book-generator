@@ -28,7 +28,8 @@
   .preview-header,
   .preview-toolbar,
   .preview-navigation,
-  .preview-page {
+  .preview-page,
+  .export-error {
     display: none !important;
   }
 

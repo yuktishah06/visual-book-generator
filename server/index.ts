@@ -1,6 +1,7 @@
 
 import 'dotenv/config'
 import express from 'express'
+import type { ErrorRequestHandler } from 'express'
 import OpenAI from 'openai'
 import { generateLayoutsRequestSchema } from './schemas'
 import { generateLayouts, InvalidLayoutError } from './layoutGenerator'
@@ -69,6 +70,42 @@ app.post('/api/layouts', async (req, res) => {
     })
   }
 })
+
+
+const handleRequestError: ErrorRequestHandler = (
+  error,
+  _req,
+  res,
+  next,
+) => {
+  if (res.headersSent) {
+    next(error)
+    return
+  }
+
+  if (error.type === 'entity.too.large') {
+    res.status(413).json({
+      error: 'The page content is too large. Try using fewer or smaller images.',
+    })
+    return
+  }
+
+  if (error.type === 'entity.parse.failed') {
+    res.status(400).json({
+      error: 'Invalid request format.',
+    })
+    return
+  }
+
+  console.error('Unexpected request error:', error.message)
+
+  res.status(500).json({
+    error: 'Something went wrong. Please try again.',
+  })
+}
+
+app.use(handleRequestError)
+
 
 app.listen(port, '127.0.0.1', () => {
   console.log(`API server running on http://localhost:${port}`)

@@ -1,5 +1,6 @@
 
 import type { ImageBlock } from '../../shared/types'
+import { MAX_IMAGE_SIZE } from '../../shared/limits'
 
 const SUPPORTED_IMAGE_TYPES = [
   'image/jpeg',
@@ -7,7 +8,7 @@ const SUPPORTED_IMAGE_TYPES = [
   'image/webp',
 ]
 
-const MAX_IMAGE_SIZE = 10 * 1024 * 1024
+const MAX_AI_IMAGE_DIMENSION = 1024
 
 export async function createImageBlock(
   file: File,
@@ -20,7 +21,7 @@ export async function createImageBlock(
 
   if (file.size > MAX_IMAGE_SIZE) {
     throw new Error(
-      `${file.name}: Image must be smaller than 10 MB.`,
+      `${file.name}: Image must not exceed 10 MB.`,
     )
   }
 
@@ -37,7 +38,9 @@ export async function createImageBlock(
       type: 'image',
       src,
       filename: file.name,
-      alt: file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' '),
+      alt: file.name
+        .replace(/\.[^.]+$/, '')
+        .replace(/[-_]/g, ' '),
       width: image.naturalWidth,
       height: image.naturalHeight,
     }
@@ -49,9 +52,6 @@ export async function createImageBlock(
     )
   }
 }
-
-
-const MAX_AI_IMAGE_DIMENSION = 1024
 
 export async function prepareImageForAI(
   block: ImageBlock,

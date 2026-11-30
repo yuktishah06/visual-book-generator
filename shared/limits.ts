@@ -1,0 +1,8 @@
+
+export const MAX_BOOK_TITLE_LENGTH = 500
+export const MAX_BOOK_OBJECTIVE_LENGTH = 5000
+export const MAX_TEXT_BLOCK_LENGTH = 20000
+export const MAX_CONTENT_BLOCKS = 30
+
+export const MAX_IMAGE_SIZE = 10 * 1024 * 1024
+export const MAX_IMAGE_DATA_URL_LENGTH = 2_000_000
