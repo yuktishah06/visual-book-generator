@@ -10,6 +10,7 @@ The tool will reduce manual typesetting effort by generating layout alternatives
 - Add text and images to individual pages.
 - Generate two AI-designed layout options based on page content and book context.
 - Select a preferred layout for each page.
+- Update book details during creation.
 - Preview and navigate through completed book pages.
 - Export the completed book as a PDF using browser printing.
 
@@ -49,7 +50,13 @@ npm run dev
 
 Open http://localhost:5173 in your browser.
 
-The backend runs on port 3001.
+The backend runs on port 3001. The default model is gpt-4.1-mini and can be changed through OPENAI_MODEL in the environment file.
+
+## PDF export
+
+Google Chrome is recommended for PDF export. Select A4 paper, default margins and 100% scale, and disable browser headers and footers in the print dialog.
+
+Book data is stored in memory, so refreshing or closing the application will discard the current book.
 
 ## Development
 
@@ -73,14 +80,10 @@ npm test
 
 ## Tech stack
 
-- React
-- TypeScript
-- Vite
-- CSS
-- Node.js
-- Express
-- Zod
-- OpenAI API
+- React, TypeScript, Vite, CSS
+- Node.js, Express
+- OpenAI API, Zod
+- Vitest, React Testing Library
 
 ## Design Notes
 

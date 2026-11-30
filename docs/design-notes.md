@@ -2,52 +2,79 @@
 
 ## Approach
 
-- The application follows a page-by-page workflow, with the aim of generating two layout options for each page based on its content and the overall book objective.
-- Most of the application logic, state management and rendering will be handled in the browser. Backend responsibilities will be kept minimal.
-- A small Express backend handles AI requests so that the API key is not exposed to the browser.
+I approached this as a page-by-page layout generation problem rather than trying to generate an entire book at once. Users would basically provide content for a page, compare two layouts and select one before moving to the next page. Since layout quality is subjective, the final design decision remains with the user.
+
+I wanted the AI to decide how content should be arranged while keeping the actual rendering within the application's control. This gives the model flexibility without relying on it to generate valid HTML or modify the original content.
+
+Most of the application runs in the browser, with a small Express backend handling AI requests and validation and keeping the API key out of the frontend.
 
 ## Data Modeling and State Management
 
-- Content and layout are kept separate so that multiple layouts can reference the same content without duplicating or modifying it.
-- Text and images are stored in a single ordered collection. Each block has a unique ID that layout instructions can reference.
-- The current page draft is managed separately from completed pages.
-- React state is sufficient for the current workflow, so a separate state management library is not needed.
-- Only the selected layout is stored along with completed pages. Unselected layouts are discarded.
-- The editor and book preview share the same book state, allowing users to return to the editor without losing completed pages or unfinished content.
+Content and layout are stored separately. Each text or image block has a unique ID that layout instructions reference, allowing multiple layouts to use the same content without duplicating or modifying it.
 
-## Layout Rendering
+The current page draft is managed separately from completed pages. Once a layout is selected, the page is added to the book and the unused layout is discarded.
 
-- Layouts use grid-based instructions instead of generated HTML or fixed templates, making them flexible and easier to validate.
-- Layout options are cleared whenever the page content changes so that outdated layouts are not shown.
-- The book preview reuses the same renderer used for layout alternatives.
-- Only the currently selected page is rendered in the book preview to avoid rendering all pages at once for larger books.
-- Users can navigate through completed pages without making additional AI requests.
-- Completed books can be exported as PDFs using the browser's native print functionality. 
-- All pages are rendered temporarily during export, with print-specific styles handling page breaks and hiding application controls.
-- Layout previews and PDF exports follow a consistent A4 page format with fixed margins.
-- Layouts are checked against the available page space before selection to prevent content from overflowing.
+I used React state since the workflow is relatively straightforward and doesn't currently require a separate state management library or persistent storage.
 
 ## AI Layout Generation
 
-- The AI receives the current page's content and book context instead of the entire book.
-- Text and images are sent together so the AI can make layout decisions based on both.
-- Structured output is used to return layouts in the format expected by the application.
-- Generated layouts are checked for missing or duplicate content, overlapping blocks, invalid grid positions and identical arrangements before they are returned to the frontend.
-- Invalid layouts are rejected, and the user can retry generation.
-- Each generation request will contain only the current page content and book context, irrespective of how many pages are completed.
-- Content editing is disabled during generation to prevent layouts from referencing outdated content.
-- The model determines the placement, visual hierarchy, typography, accent color and spacing based on the page content and book context.
-- Short content IDs are used in AI requests and mapped back to the original IDs after validation.
-- Generated layouts are validated before rendering. If validation fails, generation is retried once with feedback on the errors.
-- Minor formatting inconsistencies, such as a missing `#` in a hex color, are handled before validation.
+The model receives the current page's text, images and book context. It determines the placement of content, hierarchy of text, typography, accent color and spacing rather than selecting from predefined templates.
+
+The title and objective are optional. I kept the objective as a single free-text field so users can describe the purpose, audience and visual preferences without having to configure each as separate fields. Changes to the book context apply to future layouts without modifying completed pages.
+
+Structured output is used to constrain the response to the expected layout format. The backend validates the generated layouts for:
+- Missing, duplicate or unknown content IDs.
+- Invalid grid positions and spans.
+- Overlapping blocks and empty rows.
+- Invalid content variants and accent color formats.
+- Equivalent placement and hierarchy configurations.
+
+If layout validation fails, generation is retried once with feedback on the errors. If generation still fails, users can retry without losing their current page content or affecting completed pages.
+
+User-provided content is treated as data rather than instructions to the model. Generated responses are validated before use, and the model does not have direct control over the rendered HTML.
+
+Content editing is disabled during generation, and layout options are cleared when the content or book context changes to avoid using outdated layouts.
+
+I used gpt-4.1-mini for the MVP to keep generation costs and response times manageable. The model is configurable so other compatible models can be evaluated too.
+
+## Layout Rendering
+
+I used CSS Grid because it provides enough flexibility for the MVP without requiring a custom layout engine. Blocks can span multiple rows and columns, allowing for different arrangements of text and images.
+
+The same renderer is used for layout alternatives, book preview and PDF export to avoid maintaining separate rendering logic for each.
+
+Pages follow an A4 portrait format with fixed margins. Structural validation on the backend is not enough to determine whether content will actually fit, so the frontend checks the rendered layout before allowing it to be selected.
+
+If neither layout fits, users need to adjust the content and generate new options.
+
+## Image Handling
+
+Images are stored using browser object URLs instead of Base64 strings to avoid encoding overhead. Object URLs are released when images are removed from the draft.
+
+Uploads support JPEG, PNG and WebP files up to 10 MB each. Image dimensions are captured during upload and passed to the model.
+
+Images sent to the AI are resized to a maximum dimension of 1024 pixels and compressed as JPEGs to reduce request size. These smaller images are prepared only during generation and are not retained in the book state. The original images are used for rendering and PDF export.
+
+
+## Handling larger books
+
+I designed the application to accommodate books with hundreds of pages without having the total book size affect individual AI requests or preview operations.
+
+Each AI request contains only the current page's content and book context, regardless of how many pages have been completed. Individual pages can still contain large amounts of content, so limits are enforced on text length, content blocks, image size and overall request size.
+
+Only the currently viewed page is rendered during book preview, and navigating between completed pages does not require additional AI requests.
+
+PDF export is an exception because all completed pages need to be rendered temporarily for browser printing.
+
+Automated tests use synthetic 500-page books to check navigation and rendering behavior. Memory usage and export performance with a real 500-page, image-heavy book still need further testing.
 
 ## Prompt Evaluation and Refinement
 
-Initial testing with mixed text and image content brought up a few issues with content grouping, visual hierarchy and excessive whitespace.
+Initial testing with mixed text and image content revealed issues with content grouping, visual hierarchy and excessive whitespace.
 
-The prompt was refined to address these issues and guide the model towards more context-aware design decisions.
+I refined the prompt to account for text length, image dimensions and the relative importance of content. Vertical spanning was also added to allow images to sit alongside multiple related text blocks.
 
-Testing also revealed occasional missing content placements and incorrectly formatted accent colors. Shorter content IDs, color normalization and a retry with validation feedback were introduced to improve generation reliability.
+Testing revealed occasional missing content placements and incorrectly formatted accent colors. Shorter content IDs, color normalization and a retry with validation feedback were introduced to improve generation reliability.
 
 ## Book Context and Content
 
@@ -56,33 +83,23 @@ Testing also revealed occasional missing content placements and incorrectly form
 - Empty text blocks are allowed during editing and will be filtered out before layout generation.
 - Layout generation will preserve the original content rather than rewriting it.
 
-## Image Handling
-
-- Images are stored using Blob URLs instead of Base64 strings to avoid encoding overhead, particularly for books that have too many images. URLs are released when images are removed from the draft.
-- Image dimensions are captured during upload to make proper layout decisions.
-- Uploads are currently limited to JPEG, PNG and WebP files, with sizes up to 10 MB each.
-- Images are processed sequentially, and editing is temporarily disabled to prevent conflicting state updates. This keeps the upload logic simple while temporarily restricting interaction.
-- Images are resized and compressed before being sent to the AI. The original images are retained for rendering the book.
-- Resized images are prepared only when generating layouts and are not stored in the book state.
-
 ## Assumptions
 
 - Users already have the text and images they want to include.
-- The output is a visual draft and not a publication.
-- The MVP will support a single user working on one book at a time.
+- The expected output is a visual draft rather than a print-ready publication.
+- A4 portrait is an acceptable default page format.
+- Users provide content one page at a time and can adjust it if it does not fit.
+- A single user works on one book within a browser session.
 
 ## Limitations and Trade-offs
 
-- Book data is held in browser memory. Refreshing or closing the application will lose the current draft. Persistent storage is outside the scope for now.
-- Image uploads are limited to JPEG, PNG and WebP, up to 10 MB per file.
-- Images are not compressed, which may increase memory usage for larger books.
-- Performance with books containing up to 500 pages still needs to be tested.
-- Page height grows with content rather than having fixed dimensions so as to avoid cutting text or images.
-- Each layout generation requires an external AI API call, and that introduces cost and latency.
-- Layout validation checks the arrangement of content but does not guarantee that the result is visually well designed.
-- The grid-based layout limits independent positioning of content across columns, which can result in uneven spacing.
-- Layout quality depends on the supplied content and the model's design decisions.
-- Retrying invalid layouts improves reliability but increases generation time and API usage.
-- PDF export relies on the browser's print functionality, so the final pagination may vary across browsers and longer content may span multiple printed pages.
-- Exporting large books requires rendering all completed pages temporarily, which increases memory usage.
-- Automatic content splitting is outside the MVP scope. Users must adjust their content if neither layout fits on a page.
+- Keeping book data in browser memory simplifies the implementation but means progress is lost when the application is closed or refreshed. A browser warning helps prevent accidental loss, but there is no recovery mechanism.
+- Grid-based layouts are easier to validate and render than unrestricted HTML or absolute positioning, but they limit the range of possible designs.
+- Generating layouts independently keeps AI requests small but does not guarantee a consistent visual style across the entire book.
+- Layout validation catches structural issues and content overflow, but visual quality is still evaluated manually. There are no comprehensive automated checks for aesthetics or accessibility.
+- Retaining original images preserves output quality at the cost of higher browser memory usage.
+- Each layout generation requires an external API call. Retrying invalid responses improves reliability but adds latency and cost.
+- Browser printing avoids the need for a separate PDF generation service, but export behavior may vary across browsers and rendering all pages at once can be expensive for larger books.
+- Page content and book context are sent to an external AI provider. Handling confidential content would require additional privacy and data-handling considerations.
+- The backend is designed for a local, single-user prototype. Authentication, rate limiting and resource management would need to be addressed before making it publicly accessible.
+- Automatic content splitting, bulk content ingestion, advanced layout editing and collaboration are outside the current scope.
