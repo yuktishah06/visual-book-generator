@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type {
   Book,
   BookContext,
@@ -127,6 +127,27 @@ function App() {
   }
 
   const hasContent = getValidContent(draftContent).length > 0
+  
+  const hasBookContent =
+    (book?.pages.length ?? 0) > 0 || hasContent
+  
+  useEffect(() => {
+    if (!hasBookContent) return
+  
+    function handleBeforeUnload(event: BeforeUnloadEvent) {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+  
+    window.addEventListener('beforeunload', handleBeforeUnload)
+  
+    return () => {
+      window.removeEventListener(
+        'beforeunload',
+        handleBeforeUnload,
+      )
+    }
+  }, [hasBookContent])
 
   return (
     <>

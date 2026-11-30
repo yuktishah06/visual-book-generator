@@ -35,12 +35,6 @@ function LayoutOption({
         <h3>{layout.name}</h3>
       </div>
 
-      <BookPageFrame
-        content={content}
-        layout={layout}
-        onFitChange={handleFitChange}
-      />
-
       <p className="layout-reasoning">
         {layout.reasoning}
       </p>
@@ -64,6 +58,12 @@ function LayoutOption({
           ? 'Checking layout...'
           : 'Use this layout'}
       </button>
+
+      <BookPageFrame
+        content={content}
+        layout={layout}
+        onFitChange={handleFitChange}
+      />
     </article>
   )
 }
