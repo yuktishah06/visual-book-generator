@@ -1,4 +1,3 @@
-
 .page-frame-container {
   width: 100%;
   min-width: 0;
@@ -17,9 +16,7 @@
   left: 0;
   width: var(--page-width);
   height: var(--page-height);
-  padding:
-    var(--page-margin-top)
-    var(--page-margin-side)
+  padding: var(--page-margin-top) var(--page-margin-side)
     var(--page-margin-bottom);
   box-sizing: border-box;
   background: #fff;

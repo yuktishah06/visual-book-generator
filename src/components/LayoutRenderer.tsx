@@ -1,4 +1,3 @@
-
 import type { CSSProperties } from 'react'
 import type { ContentBlock, Layout } from '../../shared/types'
 import './LayoutRenderer.css'
@@ -12,9 +11,7 @@ export default function LayoutRenderer({
   content,
   layout,
 }: LayoutRendererProps) {
-  const contentById = new Map(
-    content.map((block) => [block.id, block]),
-  )
+  const contentById = new Map(content.map((block) => [block.id, block]))
 
   const pageStyle = {
     gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))`,

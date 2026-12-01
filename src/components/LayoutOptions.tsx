@@ -1,4 +1,3 @@
-
 import { useCallback, useState } from 'react'
 import type { ContentBlock, Layout } from '../../shared/types'
 import BookPageFrame from './BookPageFrame'
@@ -16,12 +15,7 @@ interface LayoutOptionProps {
   onSelect: (layout: Layout) => void
 }
 
-function LayoutOption({
-  content,
-  layout,
-  index,
-  onSelect,
-}: LayoutOptionProps) {
+function LayoutOption({ content, layout, index, onSelect }: LayoutOptionProps) {
   const [fits, setFits] = useState<boolean | null>(null)
 
   const handleFitChange = useCallback((value: boolean) => {
@@ -35,15 +29,12 @@ function LayoutOption({
         <h3>{layout.name}</h3>
       </div>
 
-      <p className="layout-reasoning">
-        {layout.reasoning}
-      </p>
+      <p className="layout-reasoning">{layout.reasoning}</p>
 
       {fits === false && (
         <p className="layout-overflow-warning" role="alert">
-          This layout exceeds the available page space
-          or could not be rendered completely. Try reducing
-          the content or choosing another layout.
+          This layout exceeds the available page space or could not be rendered
+          completely. Try reducing the content or choosing another layout.
         </p>
       )}
 
@@ -54,9 +45,7 @@ function LayoutOption({
         onClick={() => onSelect(layout)}
         aria-label={`Use option ${index + 1}: ${layout.name}`}
       >
-        {fits === null
-          ? 'Checking layout...'
-          : 'Use this layout'}
+        {fits === null ? 'Checking layout...' : 'Use this layout'}
       </button>
 
       <BookPageFrame

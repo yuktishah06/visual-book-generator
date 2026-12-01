@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { Book } from '../../shared/types'
@@ -30,21 +29,16 @@ export default function BookPreview({
     })
 
     try {
-      const images = document.querySelectorAll<HTMLImageElement>(
-        '.book-print img'
-      )
+      const images =
+        document.querySelectorAll<HTMLImageElement>('.book-print img')
 
-      await Promise.all(
-        Array.from(images, (image) => image.decode())
-      )
+      await Promise.all(Array.from(images, (image) => image.decode()))
 
       document.title = book.context.title.trim() || 'Visual Book'
 
       window.print()
     } catch {
-      setExportError(
-        'Could not prepare the PDF. Please try exporting again.',
-      )
+      setExportError('Could not prepare the PDF. Please try exporting again.')
     } finally {
       document.title = originalTitle
       setIsExporting(false)
@@ -123,9 +117,7 @@ export default function BookPreview({
             id="preview-page"
             value={pageIndex}
             disabled={isExporting}
-            onChange={(event) =>
-              setPageIndex(Number(event.target.value))
-            }
+            onChange={(event) => setPageIndex(Number(event.target.value))}
           >
             {book.pages.map((item, index) => (
               <option key={item.id} value={index}>

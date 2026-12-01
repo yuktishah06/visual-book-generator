@@ -66,6 +66,12 @@ Run linting:
 npm run lint
 ```
 
+Format code with Prettier:
+
+```bash
+npm run format
+```
+
 Run TypeScript checks and build the frontend:
 
 ```bash

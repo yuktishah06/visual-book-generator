@@ -1,28 +1,17 @@
-
 import type { ImageBlock } from '../../shared/types'
 import { MAX_IMAGE_SIZE } from '../../shared/limits'
 
-const SUPPORTED_IMAGE_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-]
+const SUPPORTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 const MAX_AI_IMAGE_DIMENSION = 1024
 
-export async function createImageBlock(
-  file: File,
-): Promise<ImageBlock> {
+export async function createImageBlock(file: File): Promise<ImageBlock> {
   if (!SUPPORTED_IMAGE_TYPES.includes(file.type)) {
-    throw new Error(
-      `${file.name}: Please use a JPEG, PNG or WebP image.`,
-    )
+    throw new Error(`${file.name}: Please use a JPEG, PNG or WebP image.`)
   }
 
   if (file.size > MAX_IMAGE_SIZE) {
-    throw new Error(
-      `${file.name}: Image must not exceed 10 MB.`,
-    )
+    throw new Error(`${file.name}: Image must not exceed 10 MB.`)
   }
 
   const src = URL.createObjectURL(file)
@@ -38,24 +27,18 @@ export async function createImageBlock(
       type: 'image',
       src,
       filename: file.name,
-      alt: file.name
-        .replace(/\.[^.]+$/, '')
-        .replace(/[-_]/g, ' '),
+      alt: file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' '),
       width: image.naturalWidth,
       height: image.naturalHeight,
     }
   } catch {
     URL.revokeObjectURL(src)
 
-    throw new Error(
-      `${file.name}: Could not read this image.`,
-    )
+    throw new Error(`${file.name}: Could not read this image.`)
   }
 }
 
-export async function prepareImageForAI(
-  block: ImageBlock,
-): Promise<string> {
+export async function prepareImageForAI(block: ImageBlock): Promise<string> {
   const image = new Image()
   image.src = block.src
   await image.decode()

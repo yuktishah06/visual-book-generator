@@ -1,4 +1,3 @@
-
 export const MAX_BOOK_TITLE_LENGTH = 500
 export const MAX_BOOK_OBJECTIVE_LENGTH = 5000
 export const MAX_TEXT_BLOCK_LENGTH = 20000

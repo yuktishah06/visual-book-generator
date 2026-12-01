@@ -1,4 +1,3 @@
-
 export interface BookContext {
   title: string
   objective: string

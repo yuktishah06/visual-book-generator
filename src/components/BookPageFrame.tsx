@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { ContentBlock, Layout } from '../../shared/types'
@@ -43,9 +42,7 @@ export default function BookPageFrame({
         return
       }
 
-      setScale(
-        Math.min(1, container.clientWidth / page.offsetWidth)
-      )
+      setScale(Math.min(1, container.clientWidth / page.offsetWidth))
 
       const renderedLayout =
         contentArea.querySelector<HTMLElement>('.layout-page')
@@ -76,9 +73,7 @@ export default function BookPageFrame({
       observer.observe(renderedLayout)
     }
 
-    const images = Array.from(
-      contentArea.querySelectorAll('img')
-    )
+    const images = Array.from(contentArea.querySelectorAll('img'))
 
     Promise.all(images.map((image) => image.decode()))
       .then(() => {
@@ -110,26 +105,14 @@ export default function BookPageFrame({
   } as CSSProperties
 
   return (
-    <div
-      ref={containerRef}
-      className="page-frame-container"
-      style={pageStyle}
-    >
+    <div ref={containerRef} className="page-frame-container" style={pageStyle}>
       <div className="page-frame-space">
         <div ref={pageRef} className="page-frame">
-          <div
-            ref={contentRef}
-            className="page-frame-content"
-          >
-            <LayoutRenderer
-              content={content}
-              layout={layout}
-            />
+          <div ref={contentRef} className="page-frame-content">
+            <LayoutRenderer content={content} layout={layout} />
           </div>
 
-          <div className="page-frame-footer">
-            {pageNumber}
-          </div>
+          <div className="page-frame-footer">{pageNumber}</div>
         </div>
       </div>
     </div>

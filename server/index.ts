@@ -1,4 +1,3 @@
-
 import 'dotenv/config'
 import express from 'express'
 import type { ErrorRequestHandler } from 'express'
@@ -39,12 +38,12 @@ app.post('/api/layouts', async (req, res) => {
     res.json({ layouts })
   } catch (error) {
     if (error instanceof InvalidLayoutError) {
-    console.warn('Invalid generated layouts:', error.issues)
+      console.warn('Invalid generated layouts:', error.issues)
 
-    res.status(502).json({
+      res.status(502).json({
         error: 'The generated layouts were invalid. Please try again.',
-    })
-    return
+      })
+      return
     }
     console.error(
       'Layout generation failed:',
@@ -55,10 +54,7 @@ app.post('/api/layouts', async (req, res) => {
           : 'Unknown error',
     )
 
-    if (
-      error instanceof OpenAI.APIError &&
-      error.status === 429
-    ) {
+    if (error instanceof OpenAI.APIError && error.status === 429) {
       res.status(503).json({
         error: 'AI usage limit reached. Check your API usage and credits.',
       })
@@ -71,13 +67,7 @@ app.post('/api/layouts', async (req, res) => {
   }
 })
 
-
-const handleRequestError: ErrorRequestHandler = (
-  error,
-  _req,
-  res,
-  next,
-) => {
+const handleRequestError: ErrorRequestHandler = (error, _req, res, next) => {
   if (res.headersSent) {
     next(error)
     return
@@ -85,7 +75,8 @@ const handleRequestError: ErrorRequestHandler = (
 
   if (error.type === 'entity.too.large') {
     res.status(413).json({
-      error: 'The page content is too large. Try using fewer or smaller images.',
+      error:
+        'The page content is too large. Try using fewer or smaller images.',
     })
     return
   }
@@ -105,7 +96,6 @@ const handleRequestError: ErrorRequestHandler = (
 }
 
 app.use(handleRequestError)
-
 
 app.listen(port, '127.0.0.1', () => {
   console.log(`API server running on http://localhost:${port}`)

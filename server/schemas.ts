@@ -1,4 +1,3 @@
-
 import { z } from 'zod'
 import {
   MAX_BOOK_TITLE_LENGTH,
@@ -33,18 +32,12 @@ export const generateLayoutsRequestSchema = z.object({
   }),
 
   content: z
-    .array(
-      z.discriminatedUnion('type', [
-        textInputSchema,
-        imageInputSchema,
-      ]),
-    )
+    .array(z.discriminatedUnion('type', [textInputSchema, imageInputSchema]))
     .min(1)
     .max(MAX_CONTENT_BLOCKS)
     .refine(
       (content) =>
-        new Set(content.map((block) => block.id)).size ===
-        content.length,
+        new Set(content.map((block) => block.id)).size === content.length,
       {
         message: 'Content block IDs must be unique.',
       },
@@ -82,6 +75,4 @@ export type GenerateLayoutsRequest = z.infer<
   typeof generateLayoutsRequestSchema
 >
 
-export type GeneratedLayouts = z.infer<
-  typeof generatedLayoutsSchema
->
+export type GeneratedLayouts = z.infer<typeof generatedLayoutsSchema>

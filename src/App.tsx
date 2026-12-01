@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import type {
   Book,
@@ -127,25 +126,21 @@ function App() {
   }
 
   const hasContent = getValidContent(draftContent).length > 0
-  
-  const hasBookContent =
-    (book?.pages.length ?? 0) > 0 || hasContent
-  
+
+  const hasBookContent = (book?.pages.length ?? 0) > 0 || hasContent
+
   useEffect(() => {
     if (!hasBookContent) return
-  
+
     function handleBeforeUnload(event: BeforeUnloadEvent) {
       event.preventDefault()
       event.returnValue = ''
     }
-  
+
     window.addEventListener('beforeunload', handleBeforeUnload)
-  
+
     return () => {
-      window.removeEventListener(
-        'beforeunload',
-        handleBeforeUnload,
-      )
+      window.removeEventListener('beforeunload', handleBeforeUnload)
     }
   }, [hasBookContent])
 
@@ -190,14 +185,12 @@ function App() {
                 onCancel={() => setIsEditingDetails(false)}
               />
             ) : (
-              book.context.objective && (
-                <p>{book.context.objective}</p>
-              )
+              book.context.objective && <p>{book.context.objective}</p>
             )}
 
             <p className="page-count" aria-live="polite">
-              {book.pages.length}{' '}
-              {book.pages.length === 1 ? 'page' : 'pages'} created
+              {book.pages.length} {book.pages.length === 1 ? 'page' : 'pages'}{' '}
+              created
             </p>
 
             {book.pages.length > 0 && (
@@ -205,11 +198,7 @@ function App() {
                 <button
                   type="button"
                   className="secondary-button"
-                  disabled={
-                    isGenerating ||
-                    isUploading ||
-                    isEditingDetails
-                  }
+                  disabled={isGenerating || isUploading || isEditingDetails}
                   onClick={() => setView('preview')}
                 >
                   Preview book
@@ -251,10 +240,7 @@ function App() {
                 type="button"
                 className="primary-button"
                 disabled={
-                  !hasContent ||
-                  isUploading ||
-                  isGenerating ||
-                  isEditingDetails
+                  !hasContent || isUploading || isGenerating || isEditingDetails
                 }
                 onClick={handleGenerateLayouts}
               >
@@ -264,7 +250,8 @@ function App() {
 
             {isGenerating && (
               <p className="generation-status" role="status">
-                Designing two layouts for your page. This may take a few seconds.
+                Designing two layouts for your page. This may take a few
+                seconds.
               </p>
             )}
 

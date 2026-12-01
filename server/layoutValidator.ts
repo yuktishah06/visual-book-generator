@@ -1,13 +1,9 @@
-
 import type { Layout } from '../shared/types'
 import type { GenerateLayoutsRequest } from './schemas'
 
 type PageContent = GenerateLayoutsRequest['content']
 
-function validateLayout(
-  layout: Layout,
-  content: PageContent,
-): string[] {
+function validateLayout(layout: Layout, content: PageContent): string[] {
   const errors: string[] = []
 
   if (!/^#[0-9a-fA-F]{6}$/.test(layout.style.accentColor)) {
@@ -22,23 +18,14 @@ function validateLayout(
     return ['Layout must have between 1 and 4 columns.']
   }
 
-  const contentById = new Map(
-    content.map((block) => [block.id, block]),
-  )
+  const contentById = new Map(content.map((block) => [block.id, block]))
 
   const seenIds = new Set<string>()
   const occupiedCells = new Set<string>()
   const occupiedRows = new Set<number>()
 
   for (const placement of layout.placements) {
-    const {
-      contentId,
-      column,
-      columnSpan,
-      row,
-      rowSpan,
-      variant,
-    } = placement
+    const { contentId, column, columnSpan, row, rowSpan, variant } = placement
 
     const block = contentById.get(contentId)
 
@@ -82,17 +69,11 @@ function validateLayout(
     for (let r = row; r < row + rowSpan; r++) {
       occupiedRows.add(r)
 
-      for (
-        let col = column;
-        col < column + columnSpan;
-        col++
-      ) {
+      for (let col = column; col < column + columnSpan; col++) {
         const cell = `${r}:${col}`
 
         if (occupiedCells.has(cell)) {
-          errors.push(
-            `Overlapping placement at row ${r}, column ${col}.`,
-          )
+          errors.push(`Overlapping placement at row ${r}, column ${col}.`)
         }
 
         occupiedCells.add(cell)

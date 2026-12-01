@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { BookContext } from '../../shared/types'
@@ -31,10 +30,7 @@ export default function BookDetailsEditor({
   }
 
   return (
-    <form
-      className="book-details-form"
-      onSubmit={handleSubmit}
-    >
+    <form className="book-details-form" onSubmit={handleSubmit}>
       <div className="form-field">
         <label htmlFor="edit-book-title">
           Book title <span>(optional)</span>
@@ -66,23 +62,16 @@ export default function BookDetailsEditor({
       </div>
 
       <p className="field-help">
-        Changes to the book details will apply to future layouts.
-        Completed pages will stay unchanged.
+        Changes to the book details will apply to future layouts. Completed
+        pages will stay unchanged.
       </p>
 
       <div className="book-details-actions">
-        <button
-          type="button"
-          className="secondary-button"
-          onClick={onCancel}
-        >
+        <button type="button" className="secondary-button" onClick={onCancel}>
           Cancel
         </button>
 
-        <button
-          type="submit"
-          className="primary-button"
-        >
+        <button type="submit" className="primary-button">
           Save changes
         </button>
       </div>

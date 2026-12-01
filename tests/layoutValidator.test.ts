@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from 'vitest'
 import type { Layout } from '../shared/types'
 import {
@@ -267,9 +266,7 @@ describe('validateLayouts', () => {
       variant: 'body',
     })
 
-    expect(
-      validateLayouts(layouts, extendedContent),
-    ).toEqual([])
+    expect(validateLayouts(layouts, extendedContent)).toEqual([])
   })
 
   it('rejects overlapping placements caused by vertical spanning', () => {
@@ -282,18 +279,15 @@ describe('validateLayouts', () => {
     )
   })
 
-  it.each([0, -1, 1.5])(
-    'rejects an invalid row span of %s',
-    (rowSpan) => {
-      const layouts = createLayouts()
+  it.each([0, -1, 1.5])('rejects an invalid row span of %s', (rowSpan) => {
+    const layouts = createLayouts()
 
-      layouts[0].placements[0].rowSpan = rowSpan
+    layouts[0].placements[0].rowSpan = rowSpan
 
-      expect(validateLayouts(layouts, content)).toContain(
-        'Layout 1: Invalid grid position for text-1.',
-      )
-    },
-  )
+    expect(validateLayouts(layouts, content)).toContain(
+      'Layout 1: Invalid grid position for text-1.',
+    )
+  })
 
   it('rejects a row span extending beyond the grid', () => {
     const layouts = createLayouts()

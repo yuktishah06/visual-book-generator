@@ -1,4 +1,3 @@
-
 // @vitest-environment jsdom
 
 import '@testing-library/jest-dom/vitest'
@@ -9,14 +8,7 @@ import {
   cleanup,
   waitFor,
 } from '@testing-library/react'
-import {
-  describe,
-  it,
-  expect,
-  beforeEach,
-  afterEach,
-  vi,
-} from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import BookPreview from '../src/components/BookPreview'
 import { createTestBook } from './fixtures/createTestBook'
 
@@ -50,9 +42,7 @@ describe('BookPreview', () => {
     expect(screen.getByText('Chapter 1')).toBeInTheDocument()
     expect(screen.getByText('of 500')).toBeInTheDocument()
 
-    expect(
-      screen.getByRole('button', { name: 'Previous' }),
-    ).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
   })
 
   it('renders only the current page during preview', () => {
@@ -64,17 +54,11 @@ describe('BookPreview', () => {
       />,
     )
 
-    expect(
-      container.querySelectorAll('.layout-page'),
-    ).toHaveLength(1)
+    expect(container.querySelectorAll('.layout-page')).toHaveLength(1)
 
-    expect(
-      screen.queryByText('Chapter 500'),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByText('Chapter 500')).not.toBeInTheDocument()
 
-    expect(
-      container.querySelector('.book-print'),
-    ).not.toBeInTheDocument()
+    expect(container.querySelector('.book-print')).not.toBeInTheDocument()
   })
 
   it('navigates directly to the last page', () => {
@@ -86,24 +70,15 @@ describe('BookPreview', () => {
       />,
     )
 
-    fireEvent.change(
-      screen.getByRole('combobox', { name: 'Page' }),
-      {
-        target: { value: '499' },
-      },
-    )
+    fireEvent.change(screen.getByRole('combobox', { name: 'Page' }), {
+      target: { value: '499' },
+    })
 
-    expect(
-      screen.getByText('Chapter 500'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Chapter 500')).toBeInTheDocument()
 
-    expect(
-      screen.queryByText('Chapter 1'),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByText('Chapter 1')).not.toBeInTheDocument()
 
-    expect(
-      screen.getByRole('button', { name: 'Next' }),
-    ).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
   })
 
   it('navigates between consecutive pages', () => {
@@ -115,15 +90,11 @@ describe('BookPreview', () => {
       />,
     )
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Next' }),
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
 
     expect(screen.getByText('Chapter 2')).toBeInTheDocument()
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Previous' }),
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
 
     expect(screen.getByText('Chapter 1')).toBeInTheDocument()
   })
@@ -137,41 +108,25 @@ describe('BookPreview', () => {
       />,
     )
 
-    expect(
-      screen.getByRole('button', { name: 'Previous' }),
-    ).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
 
-    expect(
-      screen.getByRole('button', { name: 'Next' }),
-    ).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
   })
 
   it('only offers PDF export for a finished book', () => {
     const book = createTestBook(2)
 
     const { rerender } = render(
-      <BookPreview
-        book={book}
-        isFinished={false}
-        onBack={vi.fn()}
-      />,
+      <BookPreview book={book} isFinished={false} onBack={vi.fn()} />,
     )
 
     expect(
       screen.queryByRole('button', { name: 'Export PDF' }),
     ).not.toBeInTheDocument()
 
-    rerender(
-      <BookPreview
-        book={book}
-        isFinished={true}
-        onBack={vi.fn()}
-      />,
-    )
+    rerender(<BookPreview book={book} isFinished={true} onBack={vi.fn()} />)
 
-    expect(
-      screen.getByRole('button', { name: 'Export PDF' }),
-    ).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Export PDF' })).toBeEnabled()
   })
 
   it('returns to the editor when requested', () => {
@@ -185,9 +140,7 @@ describe('BookPreview', () => {
       />,
     )
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Back to editor/i }),
-    )
+    fireEvent.click(screen.getByRole('button', { name: /Back to editor/i }))
 
     expect(onBack).toHaveBeenCalledTimes(1)
   })
@@ -195,15 +148,13 @@ describe('BookPreview', () => {
   it('prepares all pages for export and cleans up afterward', async () => {
     const originalTitle = document.title
 
-    const print = vi
-      .spyOn(window, 'print')
-      .mockImplementation(() => {
-        expect(
-          document.querySelectorAll('.book-print .print-page'),
-        ).toHaveLength(3)
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {
+      expect(document.querySelectorAll('.book-print .print-page')).toHaveLength(
+        3,
+      )
 
-        expect(document.title).toBe('Sample Book')
-      })
+      expect(document.title).toBe('Sample Book')
+    })
 
     const { container } = render(
       <BookPreview
@@ -213,23 +164,17 @@ describe('BookPreview', () => {
       />,
     )
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Export PDF' }),
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Export PDF' }))
 
     await waitFor(() => {
       expect(print).toHaveBeenCalledTimes(1)
     })
 
-    expect(
-      container.querySelector('.book-print'),
-    ).not.toBeInTheDocument()
+    expect(container.querySelector('.book-print')).not.toBeInTheDocument()
 
     expect(document.title).toBe(originalTitle)
 
-    expect(
-      screen.getByRole('button', { name: 'Export PDF' }),
-    ).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Export PDF' })).toBeEnabled()
   })
 
   it('does not print when an image fails to decode', async () => {
@@ -259,43 +204,25 @@ describe('BookPreview', () => {
       'decode',
     )
 
-    Object.defineProperty(
-      HTMLImageElement.prototype,
-      'decode',
-      {
-        configurable: true,
-        value: vi.fn().mockRejectedValue(
-          new Error('Image decoding failed'),
-        ),
-      },
-    )
+    Object.defineProperty(HTMLImageElement.prototype, 'decode', {
+      configurable: true,
+      value: vi.fn().mockRejectedValue(new Error('Image decoding failed')),
+    })
 
-    const print = vi
-      .spyOn(window, 'print')
-      .mockImplementation(() => {})
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
 
     try {
-      render(
-        <BookPreview
-          book={book}
-          isFinished={true}
-          onBack={vi.fn()}
-        />,
-      )
+      render(<BookPreview book={book} isFinished={true} onBack={vi.fn()} />)
 
-      fireEvent.click(
-        screen.getByRole('button', { name: 'Export PDF' }),
-      )
+      fireEvent.click(screen.getByRole('button', { name: 'Export PDF' }))
 
-      expect(
-        await screen.findByRole('alert'),
-      ).toHaveTextContent('Could not prepare the PDF')
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Could not prepare the PDF',
+      )
 
       expect(print).not.toHaveBeenCalled()
 
-      expect(
-        screen.getByRole('button', { name: 'Export PDF' }),
-      ).toBeEnabled()
+      expect(screen.getByRole('button', { name: 'Export PDF' })).toBeEnabled()
     } finally {
       if (originalDecode) {
         Object.defineProperty(
@@ -304,10 +231,7 @@ describe('BookPreview', () => {
           originalDecode,
         )
       } else {
-        Reflect.deleteProperty(
-          HTMLImageElement.prototype,
-          'decode',
-        )
+        Reflect.deleteProperty(HTMLImageElement.prototype, 'decode')
       }
     }
   })

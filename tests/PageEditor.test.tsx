@@ -1,25 +1,10 @@
-
 // @vitest-environment jsdom
 
 import '@testing-library/jest-dom/vitest'
-import {
-  render,
-  screen,
-  fireEvent,
-  cleanup,
-} from '@testing-library/react'
-import {
-  describe,
-  it,
-  expect,
-  afterEach,
-  vi,
-} from 'vitest'
+import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import type { ContentBlock } from '../shared/types'
-import {
-  MAX_CONTENT_BLOCKS,
-  MAX_TEXT_BLOCK_LENGTH,
-} from '../shared/limits'
+import { MAX_CONTENT_BLOCKS, MAX_TEXT_BLOCK_LENGTH } from '../shared/limits'
 import PageEditor from '../src/components/PageEditor'
 
 afterEach(cleanup)
@@ -45,9 +30,7 @@ describe('PageEditor', () => {
       />,
     )
 
-    fireEvent.click(
-      screen.getByRole('button', { name: '+ Add text' }),
-    )
+    fireEvent.click(screen.getByRole('button', { name: '+ Add text' }))
 
     expect(onContentChange).toHaveBeenCalledWith([
       expect.objectContaining({
@@ -66,18 +49,12 @@ describe('PageEditor', () => {
         onUploadingChange={vi.fn()}
       />,
     )
-  
-    expect(
-      screen.getByRole('button', { name: '+ Add text' }),
-    ).toBeDisabled()
-  
-    expect(
-      screen.getByRole('button', { name: '+ Add images' }),
-    ).toBeDisabled()
-  
-    expect(
-      screen.getByRole('status'),
-    ).toHaveTextContent(
+
+    expect(screen.getByRole('button', { name: '+ Add text' })).toBeDisabled()
+
+    expect(screen.getByRole('button', { name: '+ Add images' })).toBeDisabled()
+
+    expect(screen.getByRole('status')).toHaveTextContent(
       `limit of ${MAX_CONTENT_BLOCKS} content blocks`,
     )
   })
@@ -101,9 +78,7 @@ describe('PageEditor', () => {
       }),
     )
 
-    expect(onContentChange).toHaveBeenCalledWith(
-      content.slice(1),
-    )
+    expect(onContentChange).toHaveBeenCalledWith(content.slice(1))
   })
 
   it('sets the shared character limit on text inputs', () => {
@@ -116,9 +91,7 @@ describe('PageEditor', () => {
       />,
     )
 
-    expect(
-      screen.getByRole('textbox', { name: 'Text 1' }),
-    ).toHaveAttribute(
+    expect(screen.getByRole('textbox', { name: 'Text 1' })).toHaveAttribute(
       'maxlength',
       String(MAX_TEXT_BLOCK_LENGTH),
     )
@@ -135,17 +108,11 @@ describe('PageEditor', () => {
       />,
     )
 
-    expect(
-      screen.getByRole('textbox', { name: 'Text 1' }),
-    ).toBeDisabled()
+    expect(screen.getByRole('textbox', { name: 'Text 1' })).toBeDisabled()
 
-    expect(
-      screen.getByRole('button', { name: '+ Add text' }),
-    ).toBeDisabled()
+    expect(screen.getByRole('button', { name: '+ Add text' })).toBeDisabled()
 
-    expect(
-      screen.getByRole('button', { name: '+ Add images' }),
-    ).toBeDisabled()
+    expect(screen.getByRole('button', { name: '+ Add images' })).toBeDisabled()
 
     expect(
       screen.getByRole('button', {

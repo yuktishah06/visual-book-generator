@@ -1,11 +1,7 @@
-
 import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import type { ContentBlock } from '../../shared/types'
-import {
-  MAX_CONTENT_BLOCKS,
-  MAX_TEXT_BLOCK_LENGTH,
-} from '../../shared/limits'
+import { MAX_CONTENT_BLOCKS, MAX_TEXT_BLOCK_LENGTH } from '../../shared/limits'
 import { createImageBlock } from '../utils/images'
 
 interface PageEditorProps {
@@ -27,10 +23,7 @@ export default function PageEditor({
   const [isUploading, setIsUploading] = useState(false)
   const [uploadErrors, setUploadErrors] = useState<string[]>([])
 
-  const remainingSlots = Math.max(
-    0,
-    MAX_CONTENT_BLOCKS - content.length,
-  )
+  const remainingSlots = Math.max(0, MAX_CONTENT_BLOCKS - content.length)
 
   const isPageFull = remainingSlots === 0
 
@@ -50,9 +43,7 @@ export default function PageEditor({
   function updateTextBlock(id: string, text: string) {
     onContentChange(
       content.map((block) =>
-        block.id === id && block.type === 'text'
-          ? { ...block, text }
-          : block,
+        block.id === id && block.type === 'text' ? { ...block, text } : block,
       ),
     )
   }
@@ -64,16 +55,12 @@ export default function PageEditor({
       URL.revokeObjectURL(block.src)
     }
 
-    onContentChange(
-      content.filter((block) => block.id !== id),
-    )
+    onContentChange(content.filter((block) => block.id !== id))
 
     setUploadErrors([])
   }
 
-  async function handleImageUpload(
-    event: ChangeEvent<HTMLInputElement>
-  ) {
+  async function handleImageUpload(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
     event.target.value = ''
 
@@ -131,10 +118,7 @@ export default function PageEditor({
 
   const numberedContent = content.map((block) => ({
     block,
-    number:
-      block.type === 'text'
-        ? ++textCount
-        : ++imageCount,
+    number: block.type === 'text' ? ++textCount : ++imageCount,
   }))
 
   return (
@@ -143,8 +127,7 @@ export default function PageEditor({
         <h2>Page {pageNumber}</h2>
 
         <span className="content-count">
-          {content.length}{' '}
-          {content.length === 1 ? 'block' : 'blocks'}
+          {content.length} {content.length === 1 ? 'block' : 'blocks'}
         </span>
       </div>
 
@@ -156,9 +139,7 @@ export default function PageEditor({
         {content.length === 0 && (
           <div className="editor-empty">
             <p>No content added yet.</p>
-            <p>
-              Add some text or upload an image to get started.
-            </p>
+            <p>Add some text or upload an image to get started.</p>
           </div>
         )}
 
@@ -166,13 +147,9 @@ export default function PageEditor({
           <div className="content-block" key={block.id}>
             <div className="block-header">
               {block.type === 'text' ? (
-                <label htmlFor={`text-${block.id}`}>
-                  Text {number}
-                </label>
+                <label htmlFor={`text-${block.id}`}>Text {number}</label>
               ) : (
-                <span className="block-label">
-                  Image {number}
-                </span>
+                <span className="block-label">Image {number}</span>
               )}
 
               <button
@@ -203,9 +180,7 @@ export default function PageEditor({
                 <img src={block.src} alt={block.alt} />
 
                 <div className="image-details">
-                  <p className="image-filename">
-                    {block.filename}
-                  </p>
+                  <p className="image-filename">{block.filename}</p>
 
                   <p className="image-dimensions">
                     {block.width} × {block.height} px
@@ -249,14 +224,14 @@ export default function PageEditor({
 
       {isPageFull && (
         <p className="upload-help" role="status">
-          You have reached the limit of {MAX_CONTENT_BLOCKS} content
-          blocks for this page. Remove a block to add more.
+          You have reached the limit of {MAX_CONTENT_BLOCKS} content blocks for
+          this page. Remove a block to add more.
         </p>
       )}
 
       <p className="upload-help">
-        You can upload JPEG, PNG or WebP images, with a maximum
-        file size of 10 MB per image.
+        You can upload JPEG, PNG or WebP images, with a maximum file size of 10
+        MB per image.
       </p>
 
       {uploadErrors.length > 0 && (

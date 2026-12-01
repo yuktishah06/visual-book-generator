@@ -1,4 +1,3 @@
-
 import { describe, it, expect } from 'vitest'
 import { generateLayoutsRequestSchema } from '../server/schemas'
 import {
@@ -27,8 +26,7 @@ function createRequest() {
 describe('Layout generation request validation', () => {
   it('accepts a valid request', () => {
     expect(
-      generateLayoutsRequestSchema.safeParse(createRequest())
-        .success,
+      generateLayoutsRequestSchema.safeParse(createRequest()).success,
     ).toBe(true)
   })
 
@@ -38,68 +36,47 @@ describe('Layout generation request validation', () => {
       content: [],
     }
 
-    expect(
-      generateLayoutsRequestSchema.safeParse(request).success,
-    ).toBe(false)
+    expect(generateLayoutsRequestSchema.safeParse(request).success).toBe(false)
   })
 
   it('rejects whitespace-only text', () => {
     const request = createRequest()
     request.content[0].text = '   '
 
-    expect(
-      generateLayoutsRequestSchema.safeParse(request).success,
-    ).toBe(false)
+    expect(generateLayoutsRequestSchema.safeParse(request).success).toBe(false)
   })
 
   it('rejects a title exceeding the shared limit', () => {
     const request = createRequest()
-    request.context.title = 'a'.repeat(
-      MAX_BOOK_TITLE_LENGTH + 1,
-    )
+    request.context.title = 'a'.repeat(MAX_BOOK_TITLE_LENGTH + 1)
 
-    expect(
-      generateLayoutsRequestSchema.safeParse(request).success,
-    ).toBe(false)
+    expect(generateLayoutsRequestSchema.safeParse(request).success).toBe(false)
   })
 
   it('rejects an objective exceeding the shared limit', () => {
     const request = createRequest()
-    request.context.objective = 'a'.repeat(
-      MAX_BOOK_OBJECTIVE_LENGTH + 1,
-    )
+    request.context.objective = 'a'.repeat(MAX_BOOK_OBJECTIVE_LENGTH + 1)
 
-    expect(
-      generateLayoutsRequestSchema.safeParse(request).success,
-    ).toBe(false)
+    expect(generateLayoutsRequestSchema.safeParse(request).success).toBe(false)
   })
 
   it('rejects a text block exceeding the shared limit', () => {
     const request = createRequest()
-    request.content[0].text = 'a'.repeat(
-      MAX_TEXT_BLOCK_LENGTH + 1,
-    )
+    request.content[0].text = 'a'.repeat(MAX_TEXT_BLOCK_LENGTH + 1)
 
-    expect(
-      generateLayoutsRequestSchema.safeParse(request).success,
-    ).toBe(false)
+    expect(generateLayoutsRequestSchema.safeParse(request).success).toBe(false)
   })
 
   it('rejects requests exceeding the content block limit', () => {
     const request = {
       ...createRequest(),
-      content: Array.from(
-        { length: MAX_CONTENT_BLOCKS + 1 },
-        (_, index) => ({
-          id: `text-${index}`,
-          type: 'text' as const,
-          text: 'Sample content',
-        }),
-      ),
+      content: Array.from({ length: MAX_CONTENT_BLOCKS + 1 }, (_, index) => ({
+        id: `text-${index}`,
+        type: 'text' as const,
+        text: 'Sample content',
+      })),
     }
 
-    expect(
-      generateLayoutsRequestSchema.safeParse(request).success,
-    ).toBe(false)
+    expect(generateLayoutsRequestSchema.safeParse(request).success).toBe(false)
   })
 })

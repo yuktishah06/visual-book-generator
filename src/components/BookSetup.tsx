@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { BookContext } from '../../shared/types'
@@ -28,9 +27,7 @@ export default function BookSetup({ onCreateBook }: BookSetupProps) {
     <section className="book-setup">
       <div className="setup-intro">
         <h1>Create a new book</h1>
-        <p>
-          Turn your text and images into beautifully designed pages.
-        </p>
+        <p>Turn your text and images into beautifully designed pages.</p>
       </div>
 
       <form className="setup-form" onSubmit={handleSubmit}>

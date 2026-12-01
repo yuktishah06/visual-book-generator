@@ -23,6 +23,7 @@ The model receives the current page's text, images and book context. It determin
 The title and objective are optional. I kept the objective as a single free-text field so users can describe the purpose, audience and visual preferences without having to configure each as separate fields. Changes to the book context apply to future layouts without modifying completed pages.
 
 Structured output is used to constrain the response to the expected layout format. The backend validates the generated layouts for:
+
 - Missing, duplicate or unknown content IDs.
 - Invalid grid positions and spans.
 - Overlapping blocks and empty rows.
@@ -54,7 +55,6 @@ Images are stored using browser object URLs instead of Base64 strings to avoid e
 Uploads support JPEG, PNG and WebP files up to 10 MB each. Image dimensions are captured during upload and passed to the model.
 
 Images sent to the AI are resized to a maximum dimension of 1024 pixels and compressed as JPEGs to reduce request size. These smaller images are prepared only during generation and are not retained in the book state. The original images are used for rendering and PDF export.
-
 
 ## Handling larger books
 

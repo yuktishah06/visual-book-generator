@@ -1,4 +1,3 @@
-
 export const PAGE_DIMENSIONS = {
   widthMm: 210,
   heightMm: 297,
@@ -9,8 +8,7 @@ export const PAGE_DIMENSIONS = {
 } as const
 
 export const CONTENT_WIDTH_MM =
-  PAGE_DIMENSIONS.widthMm -
-  PAGE_DIMENSIONS.marginSideMm * 2
+  PAGE_DIMENSIONS.widthMm - PAGE_DIMENSIONS.marginSideMm * 2
 
 export const CONTENT_HEIGHT_MM =
   PAGE_DIMENSIONS.heightMm -

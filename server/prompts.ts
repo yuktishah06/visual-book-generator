@@ -1,7 +1,4 @@
-import {
-  CONTENT_WIDTH_MM,
-  CONTENT_HEIGHT_MM,
-} from '../shared/pageDimensions'
+import { CONTENT_WIDTH_MM, CONTENT_HEIGHT_MM } from '../shared/pageDimensions'
 
 export const LAYOUT_INSTRUCTIONS = `
 Generate two different layouts for the given page using its text, images and book context.

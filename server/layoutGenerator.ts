@@ -1,12 +1,8 @@
-
 import OpenAI from 'openai'
 import { zodTextFormat } from 'openai/helpers/zod'
 import { randomUUID } from 'node:crypto'
 import type { Layout } from '../shared/types'
-import {
-  generatedLayoutsSchema,
-  type GenerateLayoutsRequest,
-} from './schemas'
+import { generatedLayoutsSchema, type GenerateLayoutsRequest } from './schemas'
 import { LAYOUT_INSTRUCTIONS } from './prompts'
 import { validateLayouts } from './layoutValidator'
 
@@ -78,9 +74,10 @@ export async function generateLayouts(
   let errors: string[] = []
 
   for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
-    const instructions = errors.length === 0
-      ? LAYOUT_INSTRUCTIONS
-      : `${LAYOUT_INSTRUCTIONS}
+    const instructions =
+      errors.length === 0
+        ? LAYOUT_INSTRUCTIONS
+        : `${LAYOUT_INSTRUCTIONS}
 
 The previous response failed validation:
 ${errors.join('\n')}
@@ -97,19 +94,13 @@ Generate both layouts again and fix these issues.`
         },
       ],
       text: {
-        format: zodTextFormat(
-          generatedLayoutsSchema,
-          'page_layouts',
-        ),
+        format: zodTextFormat(generatedLayoutsSchema, 'page_layouts'),
       },
       max_output_tokens: 4000,
       store: false,
     })
 
-    if (
-      response.status !== 'completed' ||
-      !response.output_parsed
-    ) {
+    if (response.status !== 'completed' || !response.output_parsed) {
       throw new Error('The model did not return complete layouts.')
     }
 
