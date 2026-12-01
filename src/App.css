@@ -372,7 +372,13 @@
   font-size: 12px;
 }
 
-.upload-errors {
+.text-count-over {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.upload-errors,
+.text-limit-error {
   margin-top: 16px;
   padding: 12px;
   border: 1px solid #fecaca;

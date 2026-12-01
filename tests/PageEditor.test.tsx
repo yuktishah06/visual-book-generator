@@ -4,7 +4,11 @@ import '@testing-library/jest-dom/vitest'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import type { ContentBlock } from '../shared/types'
-import { MAX_CONTENT_BLOCKS, MAX_TEXT_BLOCK_LENGTH } from '../shared/limits'
+import {
+  MAX_CONTENT_BLOCKS,
+  MAX_PAGE_TEXT_LENGTH,
+  MAX_TEXT_BLOCK_LENGTH,
+} from '../shared/limits'
 import PageEditor from '../src/components/PageEditor'
 
 afterEach(cleanup)
@@ -119,5 +123,39 @@ describe('PageEditor', () => {
         name: 'Remove text block 1',
       }),
     ).toBeDisabled()
+  })
+
+  it('shows how much of the page text limit is used', () => {
+    render(
+      <PageEditor
+        pageNumber={1}
+        content={[{ id: 'text-1', type: 'text', text: '  Hello world  ' }]}
+        onContentChange={vi.fn()}
+        onUploadingChange={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText(/11 \/ 8,000 characters/)).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('warns when the page has more text than fits on one page', () => {
+    const half = 'a'.repeat(MAX_PAGE_TEXT_LENGTH / 2 + 1)
+
+    render(
+      <PageEditor
+        pageNumber={1}
+        content={[
+          { id: 'text-1', type: 'text', text: half },
+          { id: 'text-2', type: 'text', text: half },
+        ]}
+        onContentChange={vi.fn()}
+        onUploadingChange={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'This page has more text than fits on one A4 page.',
+    )
   })
 })

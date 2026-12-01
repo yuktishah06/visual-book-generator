@@ -11,6 +11,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GenerateLayoutsRequest, Layout } from '../shared/types'
+import { MAX_PAGE_TEXT_LENGTH } from '../shared/limits'
 import App from '../src/App'
 
 beforeEach(() => {
@@ -155,6 +156,17 @@ describe('App', () => {
 
     expect(
       screen.getByRole('button', { name: 'Undo last page' }),
+    ).toBeDisabled()
+  })
+
+  it('does not allow generating when the page has too much text', () => {
+    startPageWithText('a'.repeat(MAX_PAGE_TEXT_LENGTH + 1))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'This page has more text than fits on one A4 page.',
+    )
+    expect(
+      screen.getByRole('button', { name: 'Generate layouts' }),
     ).toBeDisabled()
   })
 })

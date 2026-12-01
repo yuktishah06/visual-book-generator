@@ -2,6 +2,7 @@ import { z } from 'zod'
 import {
   MAX_BOOK_TITLE_LENGTH,
   MAX_BOOK_OBJECTIVE_LENGTH,
+  MAX_PAGE_TEXT_LENGTH,
   MAX_TEXT_BLOCK_LENGTH,
   MAX_CONTENT_BLOCKS,
   MAX_CONTENT_ID_LENGTH,
@@ -44,6 +45,17 @@ export const generateLayoutsRequestSchema = z.object({
         new Set(content.map((block) => block.id)).size === content.length,
       {
         message: 'Content block IDs must be unique.',
+      },
+    )
+    .refine(
+      (content) =>
+        content.reduce(
+          (total, block) =>
+            total + (block.type === 'text' ? block.text.length : 0),
+          0,
+        ) <= MAX_PAGE_TEXT_LENGTH,
+      {
+        message: 'The page has more text than fits on one page.',
       },
     ),
 })

@@ -3,6 +3,7 @@ import { generateLayoutsRequestSchema } from '../server/schemas'
 import {
   MAX_BOOK_TITLE_LENGTH,
   MAX_BOOK_OBJECTIVE_LENGTH,
+  MAX_PAGE_TEXT_LENGTH,
   MAX_TEXT_BLOCK_LENGTH,
   MAX_CONTENT_BLOCKS,
   MAX_CONTENT_ID_LENGTH,
@@ -88,6 +89,19 @@ describe('Layout generation request validation', () => {
           height: 600,
           dataUrl: 'data:image/jpeg;base64,AAAA',
         },
+      ],
+    }
+
+    expect(generateLayoutsRequestSchema.safeParse(request).success).toBe(false)
+  })
+
+  it('rejects pages whose combined text exceeds the page limit', () => {
+    const half = 'a'.repeat(MAX_PAGE_TEXT_LENGTH / 2 + 1)
+    const request = {
+      ...createRequest(),
+      content: [
+        { id: 'text-1', type: 'text' as const, text: half },
+        { id: 'text-2', type: 'text' as const, text: half },
       ],
     }
 

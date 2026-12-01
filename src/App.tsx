@@ -11,7 +11,8 @@ import BookDetailsEditor from './components/BookDetailsEditor'
 import PageEditor from './components/PageEditor'
 import LayoutOptions from './components/LayoutOptions'
 import BookPreview from './components/BookPreview'
-import { getValidContent } from './utils/layouts'
+import { getPageTextLength, getValidContent } from './utils/layouts'
+import { MAX_PAGE_TEXT_LENGTH } from '../shared/limits'
 import { generateLayouts } from './services/layoutService'
 import './App.css'
 
@@ -76,6 +77,7 @@ function App() {
     if (
       !book ||
       content.length === 0 ||
+      getPageTextLength(content) > MAX_PAGE_TEXT_LENGTH ||
       isGenerating ||
       isUploading ||
       isEditingDetails
@@ -158,6 +160,7 @@ function App() {
   }
 
   const hasContent = getValidContent(draftContent).length > 0
+  const isOverTextLimit = getPageTextLength(draftContent) > MAX_PAGE_TEXT_LENGTH
 
   const hasBookContent = (book?.pages.length ?? 0) > 0 || hasContent
 
@@ -297,7 +300,11 @@ function App() {
                 type="button"
                 className="primary-button"
                 disabled={
-                  !hasContent || isUploading || isGenerating || isEditingDetails
+                  !hasContent ||
+                  isOverTextLimit ||
+                  isUploading ||
+                  isGenerating ||
+                  isEditingDetails
                 }
                 onClick={handleGenerateLayouts}
               >

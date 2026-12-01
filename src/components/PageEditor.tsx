@@ -4,9 +4,11 @@ import type { ContentBlock } from '../../shared/types'
 import {
   MAX_CONTENT_BLOCKS,
   MAX_IMAGE_SIZE_MB,
+  MAX_PAGE_TEXT_LENGTH,
   MAX_TEXT_BLOCK_LENGTH,
 } from '../../shared/limits'
 import { createImageBlock } from '../utils/images'
+import { getPageTextLength } from '../utils/layouts'
 
 interface PageEditorProps {
   pageNumber: number
@@ -30,6 +32,9 @@ export default function PageEditor({
   const remainingSlots = Math.max(0, MAX_CONTENT_BLOCKS - content.length)
 
   const isPageFull = remainingSlots === 0
+
+  const textLength = getPageTextLength(content)
+  const isOverTextLimit = textLength > MAX_PAGE_TEXT_LENGTH
 
   function addTextBlock() {
     if (isPageFull || isUploading || disabled) return
@@ -131,7 +136,11 @@ export default function PageEditor({
         <h2>Page {pageNumber}</h2>
 
         <span className="content-count">
-          {content.length} {content.length === 1 ? 'block' : 'blocks'}
+          {content.length} {content.length === 1 ? 'block' : 'blocks'} ·{' '}
+          <span className={isOverTextLimit ? 'text-count-over' : undefined}>
+            {textLength.toLocaleString('en-US')} /{' '}
+            {MAX_PAGE_TEXT_LENGTH.toLocaleString('en-US')} characters
+          </span>
         </span>
       </div>
 
@@ -225,6 +234,13 @@ export default function PageEditor({
           onChange={handleImageUpload}
         />
       </div>
+
+      {isOverTextLimit && (
+        <p className="text-limit-error" role="alert">
+          This page has more text than fits on one A4 page. Shorten it or
+          continue the rest on the next page.
+        </p>
+      )}
 
       {isPageFull && (
         <p className="upload-help" role="status">
