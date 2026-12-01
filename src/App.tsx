@@ -145,6 +145,18 @@ function App() {
     setGenerationError('')
   }
 
+  function handleUndoLastPage() {
+    const lastPage = book?.pages.at(-1)
+
+    // Never overwrite a draft the user is still working on.
+    if (!book || !lastPage || getValidContent(draftContent).length > 0) return
+
+    setBook({ ...book, pages: book.pages.slice(0, -1) })
+    setDraftContent(lastPage.content)
+    setLayoutOptions([])
+    setGenerationError('')
+  }
+
   const hasContent = getValidContent(draftContent).length > 0
 
   const hasBookContent = (book?.pages.length ?? 0) > 0 || hasContent
@@ -226,6 +238,20 @@ function App() {
 
                 <button
                   type="button"
+                  className="secondary-button"
+                  disabled={
+                    isGenerating ||
+                    isUploading ||
+                    hasContent ||
+                    isEditingDetails
+                  }
+                  onClick={handleUndoLastPage}
+                >
+                  Undo last page
+                </button>
+
+                <button
+                  type="button"
                   className="primary-button"
                   disabled={
                     isGenerating ||
@@ -240,7 +266,8 @@ function App() {
 
                 {hasContent && (
                   <p className="finish-help">
-                    Complete the current page before finishing the book.
+                    Complete the current page before finishing the book or
+                    undoing the last page.
                   </p>
                 )}
               </div>
