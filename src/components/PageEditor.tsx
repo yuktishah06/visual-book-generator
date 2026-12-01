@@ -1,7 +1,11 @@
 import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import type { ContentBlock } from '../../shared/types'
-import { MAX_CONTENT_BLOCKS, MAX_TEXT_BLOCK_LENGTH } from '../../shared/limits'
+import {
+  MAX_CONTENT_BLOCKS,
+  MAX_IMAGE_SIZE_MB,
+  MAX_TEXT_BLOCK_LENGTH,
+} from '../../shared/limits'
 import { createImageBlock } from '../utils/images'
 
 interface PageEditorProps {
@@ -230,8 +234,8 @@ export default function PageEditor({
       )}
 
       <p className="upload-help">
-        You can upload JPEG, PNG or WebP images, with a maximum file size of 10
-        MB per image.
+        You can upload JPEG, PNG or WebP images, with a maximum file size of{' '}
+        {MAX_IMAGE_SIZE_MB} MB per image.
       </p>
 
       {uploadErrors.length > 0 && (

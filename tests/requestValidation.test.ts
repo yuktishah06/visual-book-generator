@@ -5,6 +5,8 @@ import {
   MAX_BOOK_OBJECTIVE_LENGTH,
   MAX_TEXT_BLOCK_LENGTH,
   MAX_CONTENT_BLOCKS,
+  MAX_CONTENT_ID_LENGTH,
+  MAX_IMAGE_ALT_LENGTH,
 } from '../shared/limits'
 
 function createRequest() {
@@ -63,6 +65,31 @@ describe('Layout generation request validation', () => {
   it('rejects a text block exceeding the shared limit', () => {
     const request = createRequest()
     request.content[0].text = 'a'.repeat(MAX_TEXT_BLOCK_LENGTH + 1)
+
+    expect(generateLayoutsRequestSchema.safeParse(request).success).toBe(false)
+  })
+
+  it('rejects a content ID exceeding the shared limit', () => {
+    const request = createRequest()
+    request.content[0].id = 'a'.repeat(MAX_CONTENT_ID_LENGTH + 1)
+
+    expect(generateLayoutsRequestSchema.safeParse(request).success).toBe(false)
+  })
+
+  it('rejects image alt text exceeding the shared limit', () => {
+    const request = {
+      ...createRequest(),
+      content: [
+        {
+          id: 'image-1',
+          type: 'image' as const,
+          alt: 'a'.repeat(MAX_IMAGE_ALT_LENGTH + 1),
+          width: 800,
+          height: 600,
+          dataUrl: 'data:image/jpeg;base64,AAAA',
+        },
+      ],
+    }
 
     expect(generateLayoutsRequestSchema.safeParse(request).success).toBe(false)
   })

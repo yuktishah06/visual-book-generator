@@ -4,19 +4,23 @@ import {
   MAX_BOOK_OBJECTIVE_LENGTH,
   MAX_TEXT_BLOCK_LENGTH,
   MAX_CONTENT_BLOCKS,
+  MAX_CONTENT_ID_LENGTH,
+  MAX_IMAGE_ALT_LENGTH,
   MAX_IMAGE_DATA_URL_LENGTH,
 } from '../shared/limits'
 
+const contentIdSchema = z.string().min(1).max(MAX_CONTENT_ID_LENGTH)
+
 const textInputSchema = z.object({
-  id: z.string().min(1),
+  id: contentIdSchema,
   type: z.literal('text'),
   text: z.string().trim().min(1).max(MAX_TEXT_BLOCK_LENGTH),
 })
 
 const imageInputSchema = z.object({
-  id: z.string().min(1),
+  id: contentIdSchema,
   type: z.literal('image'),
-  alt: z.string(),
+  alt: z.string().max(MAX_IMAGE_ALT_LENGTH),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   dataUrl: z

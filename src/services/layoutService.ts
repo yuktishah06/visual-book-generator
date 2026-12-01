@@ -6,18 +6,21 @@ import type {
   GenerateLayoutsResponse,
   Layout,
 } from '../../shared/types'
+import {
+  MAX_CONTENT_BLOCKS,
+  MAX_IMAGE_DATA_URL_LENGTH,
+  MAX_REQUEST_SIZE,
+} from '../../shared/limits'
 import { prepareImageForAI } from '../utils/images'
-
-const MAX_CONTENT_BLOCKS = 30
-const MAX_IMAGE_DATA_LENGTH = 2_000_000
-const MAX_REQUEST_SIZE = 15 * 1024 * 1024
 
 export async function generateLayouts(
   context: BookContext,
   content: ContentBlock[],
 ): Promise<Layout[]> {
   if (content.length > MAX_CONTENT_BLOCKS) {
-    throw new Error('A page can contain up to 30 content blocks.')
+    throw new Error(
+      `A page can contain up to ${MAX_CONTENT_BLOCKS} content blocks.`,
+    )
   }
 
   const preparedContent: ContentInput[] = []
@@ -28,7 +31,7 @@ export async function generateLayouts(
     } else {
       const dataUrl = await prepareImageForAI(block)
 
-      if (dataUrl.length > MAX_IMAGE_DATA_LENGTH) {
+      if (dataUrl.length > MAX_IMAGE_DATA_URL_LENGTH) {
         throw new Error(`Could not prepare ${block.filename} for generation.`)
       }
 

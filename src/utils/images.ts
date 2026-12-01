@@ -1,5 +1,5 @@
 import type { ImageBlock } from '../../shared/types'
-import { MAX_IMAGE_SIZE } from '../../shared/limits'
+import { MAX_IMAGE_SIZE, MAX_IMAGE_SIZE_MB } from '../../shared/limits'
 
 const SUPPORTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
@@ -11,7 +11,9 @@ export async function createImageBlock(file: File): Promise<ImageBlock> {
   }
 
   if (file.size > MAX_IMAGE_SIZE) {
-    throw new Error(`${file.name}: Image must not exceed 10 MB.`)
+    throw new Error(
+      `${file.name}: Image must not exceed ${MAX_IMAGE_SIZE_MB} MB.`,
+    )
   }
 
   const src = URL.createObjectURL(file)
