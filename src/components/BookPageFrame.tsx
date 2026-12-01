@@ -9,11 +9,13 @@ import {
 import LayoutRenderer from './LayoutRenderer'
 import './BookPageFrame.css'
 
+export type FitStatus = 'fits' | 'overflow' | 'image-error'
+
 interface BookPageFrameProps {
   content: ContentBlock[]
   layout: Layout
   pageNumber?: number
-  onFitChange?: (fits: boolean) => void
+  onFitChange?: (status: FitStatus) => void
 }
 
 export default function BookPageFrame({
@@ -58,7 +60,7 @@ export default function BookPageFrame({
         renderedLayout.scrollHeight <= contentArea.clientHeight &&
         renderedLayout.scrollWidth <= contentArea.clientWidth
 
-      onFitChange?.(fits)
+      onFitChange?.(fits ? 'fits' : 'overflow')
     }
 
     const observer = new ResizeObserver(measure)
@@ -81,7 +83,7 @@ export default function BookPageFrame({
         measure()
       })
       .catch(() => {
-        if (active) onFitChange?.(false)
+        if (active) onFitChange?.('image-error')
       })
 
     measure()

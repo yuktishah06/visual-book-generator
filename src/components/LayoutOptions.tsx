@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { ContentBlock, Layout } from '../../shared/types'
 import BookPageFrame from './BookPageFrame'
+import type { FitStatus } from './BookPageFrame'
 
 interface LayoutOptionsProps {
   content: ContentBlock[]
@@ -16,10 +17,10 @@ interface LayoutOptionProps {
 }
 
 function LayoutOption({ content, layout, index, onSelect }: LayoutOptionProps) {
-  const [fits, setFits] = useState<boolean | null>(null)
+  const [fitStatus, setFitStatus] = useState<FitStatus | null>(null)
 
-  const handleFitChange = useCallback((value: boolean) => {
-    setFits(value)
+  const handleFitChange = useCallback((status: FitStatus) => {
+    setFitStatus(status)
   }, [])
 
   return (
@@ -31,21 +32,27 @@ function LayoutOption({ content, layout, index, onSelect }: LayoutOptionProps) {
 
       <p className="layout-reasoning">{layout.reasoning}</p>
 
-      {fits === false && (
+      {fitStatus === 'overflow' && (
         <p className="layout-overflow-warning" role="alert">
-          This layout exceeds the available page space or could not be rendered
-          completely. Try reducing the content or choosing another layout.
+          This layout doesn't fit on one page. Choose another option, remove
+          some content, or click Generate layouts again.
+        </p>
+      )}
+
+      {fitStatus === 'image-error' && (
+        <p className="layout-overflow-warning" role="alert">
+          An image couldn't be loaded. Try removing it and adding it again.
         </p>
       )}
 
       <button
         type="button"
         className="primary-button"
-        disabled={fits !== true}
+        disabled={fitStatus !== 'fits'}
         onClick={() => onSelect(layout)}
         aria-label={`Use option ${index + 1}: ${layout.name}`}
       >
-        {fits === null ? 'Checking layout...' : 'Use this layout'}
+        {fitStatus === null ? 'Checking layout...' : 'Use this layout'}
       </button>
 
       <BookPageFrame
