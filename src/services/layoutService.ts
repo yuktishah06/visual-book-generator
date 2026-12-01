@@ -16,6 +16,7 @@ import { prepareImageForAI } from '../utils/images'
 export async function generateLayouts(
   context: BookContext,
   content: ContentBlock[],
+  signal?: AbortSignal,
 ): Promise<Layout[]> {
   if (content.length > MAX_CONTENT_BLOCKS) {
     throw new Error(
@@ -30,6 +31,7 @@ export async function generateLayouts(
       preparedContent.push(block)
     } else {
       const dataUrl = await prepareImageForAI(block)
+      signal?.throwIfAborted()
 
       if (dataUrl.length > MAX_IMAGE_DATA_URL_LENGTH) {
         throw new Error(`Could not prepare ${block.filename} for generation.`)
@@ -63,6 +65,7 @@ export async function generateLayouts(
       'Content-Type': 'application/json',
     },
     body,
+    signal,
   })
 
   if (!response.ok) {

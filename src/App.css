@@ -399,6 +399,11 @@
   margin-top: 20px;
   display: flex;
   justify-content: flex-end;
+  gap: 12px;
+}
+
+.generation-actions .secondary-button {
+  width: auto;
 }
 
 .book-workspace .generation-status {

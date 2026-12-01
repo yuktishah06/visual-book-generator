@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type {
   Book,
   BookContext,
@@ -24,6 +24,7 @@ function App() {
   const [generationError, setGenerationError] = useState('')
   const [view, setView] = useState<'editor' | 'preview' | 'finished'>('editor')
   const [isEditingDetails, setIsEditingDetails] = useState(false)
+  const generationRef = useRef<AbortController | null>(null)
 
   function handleCreateBook(context: BookContext) {
     setBook({
@@ -82,22 +83,41 @@ function App() {
       return
     }
 
+    const controller = new AbortController()
+    generationRef.current = controller
+
     setIsGenerating(true)
     setGenerationError('')
     setLayoutOptions([])
 
     try {
-      const layouts = await generateLayouts(book.context, content)
-      setLayoutOptions(layouts)
+      const layouts = await generateLayouts(
+        book.context,
+        content,
+        controller.signal,
+      )
+
+      if (!controller.signal.aborted) setLayoutOptions(layouts)
     } catch (error) {
+      if (controller.signal.aborted) return
+
       setGenerationError(
         error instanceof Error
           ? error.message
           : 'Could not generate layouts. Please try again.',
       )
     } finally {
-      setIsGenerating(false)
+      if (generationRef.current === controller) {
+        generationRef.current = null
+        setIsGenerating(false)
+      }
     }
+  }
+
+  function handleCancelGeneration() {
+    generationRef.current?.abort()
+    generationRef.current = null
+    setIsGenerating(false)
   }
 
   function handleSelectLayout(layout: Layout) {
@@ -236,6 +256,16 @@ function App() {
             />
 
             <div className="generation-actions">
+              {isGenerating && (
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={handleCancelGeneration}
+                >
+                  Cancel
+                </button>
+              )}
+
               <button
                 type="button"
                 className="primary-button"

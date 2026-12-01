@@ -33,11 +33,20 @@ app.post('/api/layouts', async (req, res) => {
     return
   }
 
+  // Stop the model request if the client cancels or disconnects.
+  const controller = new AbortController()
+
+  res.on('close', () => {
+    if (!res.writableFinished) controller.abort()
+  })
+
   try {
-    const layouts = await generateLayouts(result.data)
+    const layouts = await generateLayouts(result.data, controller.signal)
 
     res.json({ layouts })
   } catch (error) {
+    if (controller.signal.aborted) return
+
     if (error instanceof InvalidLayoutError) {
       console.warn('Invalid generated layouts:', error.issues)
 

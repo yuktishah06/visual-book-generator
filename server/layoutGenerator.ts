@@ -17,10 +17,11 @@ export class InvalidLayoutError extends Error {
 
 export async function generateLayouts(
   request: GenerateLayoutsRequest,
+  signal?: AbortSignal,
 ): Promise<Layout[]> {
   const client = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
-    timeout: 60_000,
+    timeout: 45_000,
     maxRetries: 1,
   })
 
@@ -84,21 +85,24 @@ ${errors.join('\n')}
 
 Generate both layouts again and fix these issues.`
 
-    const response = await client.responses.parse({
-      model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
-      instructions,
-      input: [
-        {
-          role: 'user',
-          content: inputContent,
+    const response = await client.responses.parse(
+      {
+        model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+        instructions,
+        input: [
+          {
+            role: 'user',
+            content: inputContent,
+          },
+        ],
+        text: {
+          format: zodTextFormat(generatedLayoutsSchema, 'page_layouts'),
         },
-      ],
-      text: {
-        format: zodTextFormat(generatedLayoutsSchema, 'page_layouts'),
+        max_output_tokens: 4000,
+        store: false,
       },
-      max_output_tokens: 4000,
-      store: false,
-    })
+      { signal },
+    )
 
     if (response.status !== 'completed' || !response.output_parsed) {
       throw new Error('The model did not return complete layouts.')
