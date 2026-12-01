@@ -153,8 +153,24 @@ export function validateLayouts(
     errors.length === 0 &&
     getLayoutSignature(layouts[0]) === getLayoutSignature(layouts[1])
   ) {
-    errors.push('The two layouts must be different.')
+    if (content.length > 1) {
+      errors.push('The two layouts must be different.')
+    } else if (
+      getStyleSignature(layouts[0]) === getStyleSignature(layouts[1])
+    ) {
+      errors.push(
+        'The two layouts must be different. With a single content block, use a different font style, accent color or spacing.',
+      )
+    }
   }
 
   return errors
+}
+
+function getStyleSignature({ style }: Layout): string {
+  return [
+    style.accentColor.toLowerCase(),
+    style.typography,
+    style.spacing,
+  ].join('|')
 }

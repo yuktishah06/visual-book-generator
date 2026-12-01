@@ -251,6 +251,66 @@ describe('validateLayouts', () => {
     )
   })
 
+  describe('with a single content block', () => {
+    const singleContent = [content[0]]
+
+    function createSingleBlockLayout(style: Layout['style']): Layout {
+      return {
+        id: 'layout',
+        name: 'Single block',
+        reasoning: 'Only one block.',
+        columns: 1,
+        style,
+        placements: [
+          {
+            contentId: 'text-1',
+            column: 1,
+            columnSpan: 1,
+            row: 1,
+            rowSpan: 1,
+            variant: 'body',
+          },
+        ],
+      }
+    }
+
+    it('accepts layouts that differ only in style', () => {
+      const layouts = [
+        createSingleBlockLayout({
+          accentColor: '#1f2937',
+          typography: 'serif',
+          spacing: 'relaxed',
+        }),
+        createSingleBlockLayout({
+          accentColor: '#1f2937',
+          typography: 'sans-serif',
+          spacing: 'compact',
+        }),
+      ]
+
+      expect(validateLayouts(layouts, singleContent)).toEqual([])
+    })
+
+    it('rejects layouts that are identical including style', () => {
+      const layouts = [
+        createSingleBlockLayout({
+          accentColor: '#1F2937',
+          typography: 'serif',
+          spacing: 'normal',
+        }),
+        createSingleBlockLayout({
+          accentColor: '#1f2937',
+          typography: 'serif',
+          spacing: 'normal',
+        }),
+      ]
+
+      expect(validateLayouts(layouts, singleContent)).toEqual([
+        'The two layouts must be different. With a single content block, use a different font style, accent color or spacing.',
+      ])
+    })
+  })
+
   it('accepts an image spanning multiple rows beside related text', () => {
     const layouts = createLayouts()
 
