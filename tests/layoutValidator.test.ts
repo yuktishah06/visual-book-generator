@@ -216,6 +216,23 @@ describe('validateLayouts', () => {
     )
   })
 
+  it('rejects accent colors that are too light to read on white', () => {
+    const layouts = createLayouts()
+    layouts[0].style.accentColor = '#F5D76E'
+
+    expect(validateLayouts(layouts, content)).toContain(
+      'Layout 1: Accent color #F5D76E is too light to read on a white background. Use a darker color.',
+    )
+  })
+
+  it('accepts accent colors that meet the large-text contrast ratio', () => {
+    const layouts = createLayouts()
+    layouts[0].style.accentColor = '#949494'
+    layouts[1].style.accentColor = '#16A34A'
+
+    expect(validateLayouts(layouts, content)).toEqual([])
+  })
+
   it('rejects identical arrangements with different styles', () => {
     const layouts = createLayouts()
 

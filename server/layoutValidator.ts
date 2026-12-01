@@ -3,11 +3,33 @@ import type { GenerateLayoutsRequest } from './schemas'
 
 type PageContent = GenerateLayoutsRequest['content']
 
+const MIN_ACCENT_CONTRAST = 3
+
+// WCAG contrast ratio between a #RRGGBB color and white.
+function getContrastWithWhite(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((start) => {
+    const channel = parseInt(hex.slice(start, start + 2), 16) / 255
+
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4
+  })
+
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+  return 1.05 / (luminance + 0.05)
+}
+
 function validateLayout(layout: Layout, content: PageContent): string[] {
   const errors: string[] = []
+  const { accentColor } = layout.style
 
-  if (!/^#[0-9a-fA-F]{6}$/.test(layout.style.accentColor)) {
+  if (!/^#[0-9a-fA-F]{6}$/.test(accentColor)) {
     errors.push('Invalid accent color.')
+  } else if (getContrastWithWhite(accentColor) < MIN_ACCENT_CONTRAST) {
+    errors.push(
+      `Accent color ${accentColor} is too light to read on a white background. Use a darker color.`,
+    )
   }
 
   if (
@@ -65,7 +87,6 @@ function validateLayout(layout: Layout, content: PageContent): string[] {
       continue
     }
 
-    // Check every cell covered by the placement.
     for (let r = row; r < row + rowSpan; r++) {
       occupiedRows.add(r)
 
