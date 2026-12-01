@@ -1,8 +1,8 @@
 # Visual Book Generator
 
-A browser-based tool for generating visual book layouts from text and images.
+A browser-based tool that turns raw page content (text and images) into a first draft of a designed book.
 
-The tool will reduce manual typesetting effort by generating layout alternatives for individual pages and will allow users to combine their preferred layouts into a book draft.
+For each page, the AI proposes two layouts and the user then picks one. The selected pages form the book draft, which can be previewed and exported as a PDF.
 
 ## Features
 
@@ -12,7 +12,7 @@ The tool will reduce manual typesetting effort by generating layout alternatives
 - Select a preferred layout for each page.
 - Update book details during creation.
 - Preview and navigate through completed book pages.
-- Export the completed book as a PDF using browser printing.
+- Finish the book and export it as a PDF using browser printing.
 
 ## Getting started
 
@@ -50,9 +50,11 @@ npm run dev
 
 Open http://localhost:5173 in your browser.
 
-The backend runs on port 3001. The default model is gpt-4.1-mini and can be changed through OPENAI_MODEL in the environment file.
+The backend runs on port 3001 by default (set `PORT` to change it; the dev proxy follows). The default model is gpt-4.1-mini and can be changed through `OPENAI_MODEL`.
 
 ## PDF export
+
+Select **Finish book**, then **Export PDF** in the preview.
 
 Google Chrome is recommended for PDF export. Select A4 paper, default margins and 100% scale, and disable browser headers and footers in the print dialog.
 
