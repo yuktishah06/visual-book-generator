@@ -72,6 +72,8 @@ I refined the prompt to account for text length, image dimensions and the relati
 
 Testing revealed occasional missing content placements and incorrectly formatted accent colors. Shorter content IDs, color normalization and a retry with validation feedback were introduced to improve generation reliability.
 
+Pages with a single text block repeatedly failed the check that both layouts must differ, because one block has no room for different arrangements. For these pages, layouts that differ only in font, accent color or spacing are now accepted. The model also sometimes described layouts the renderer can't produce, such as splitting one text block into two columns or making an image taller by spanning rows, so the prompt now explains how the page is rendered.
+
 ## Assumptions
 
 - Users already have the text and images they want to include.
@@ -92,3 +94,13 @@ Testing revealed occasional missing content placements and incorrectly formatted
 - Page content and book context are sent to an external AI provider. Handling confidential content would require additional privacy and data-handling considerations.
 - The backend is designed for a local, single-user prototype. Authentication, rate limiting and resource management would need to be addressed before making it publicly accessible.
 - Automatic content splitting, bulk content ingestion, advanced layout editing and collaboration are outside the current scope.
+
+## How this would evolve
+
+The AI decides what goes where, and the app handles the actual rendering. I'd keep that split, but next I would:
+
+- Let the renderer do more, like flowing text across columns or onto the next page.
+- Tell the model exactly how much a layout overflows, instead of letting it guess.
+- Use one theme for the whole book so every page looks consistent.
+- Generate more options and automatically pick the best two.
+- Save books and allow editing finished pages.
